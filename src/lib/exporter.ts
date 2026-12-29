@@ -197,3 +197,69 @@ export async function renderMoodboardToCanvas(board: MoodboardRecord, scale = 2)
         const test = line ? `${line} ${word}` : word;
         if (ctx.measureText(test).width > el.width - 24) {
           ctx.fillText(line, -el.width / 2 + 12, y);
+          line = word;
+          y += 16;
+        } else {
+          line = test;
+        }
+      }
+      if (line) ctx.fillText(line, -el.width / 2 + 12, y);
+    } else {
+      const src = el.imageUrl || garmentToDataUrl(el.svgKey || 'blazer', el.colorHex || '#302923');
+      try {
+        const img = await loadImage(src);
+        ctx.drawImage(img, -el.width / 2, -el.height / 2, el.width, el.height);
+      } catch {
+        // Ignore broken image
+      }
+    }
+    ctx.restore();
+  }
+
+  ctx.fillStyle = '#F3EFE7';
+  ctx.fillRect(0, baseH, baseW, footerH);
+  ctx.fillStyle = '#302923';
+  ctx.font = '600 17px Manrope, sans-serif';
+  ctx.fillText(board.title, 24, baseH + 30);
+  ctx.fillStyle = '#6C6055';
+  ctx.font = '400 12px Manrope, sans-serif';
+  ctx.fillText(`${board.season}  ·  ${board.theme || 'Style Board'}`, 24, baseH + 50);
+
+  return canvas;
+}
+
+export function triggerDownload(dataUrl: string, filename: string) {
+  const link = document.createElement('a');
+  link.href = dataUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+export async function exportOutfitPng(outfit: OutfitRecord) {
+  const canvas = await renderOutfitToCanvas(outfit, 2);
+  const safeName = outfit.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  triggerDownload(canvas.toDataURL('image/png'), `${safeName || 'outfit'}.png`);
+}
+
+export async function exportOutfitPdf(outfit: OutfitRecord) {
+  const canvas = await renderOutfitToCanvas(outfit, 2);
+  const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+  const pageW = pdf.internal.pageSize.getWidth();
+  pdf.setFillColor(243, 239, 231);
+  pdf.rect(0, 0, pageW, 842, 'F');
+
+  pdf.setTextColor(48, 41, 35);
+  pdf.setFontSize(22);
+  pdf.text(outfit.title, 44, 62);
+  pdf.setFontSize(11);
+  pdf.setTextColor(108, 96, 85);
+  pdf.text(`${outfit.season}  /  ${outfit.occasion}  /  StyleMatrix`, 44, 82);
+
+  const imgW = pageW - 88;
+  const imgH = (canvas.height / canvas.width) * imgW;
+  pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 44, 108, imgW, imgH);
+
+  if (outfit.notes) {
+    pdf.setTextColor(48, 41, 35);
