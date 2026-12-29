@@ -192,3 +192,101 @@ function sanitizeSvgOrUrl(val?: unknown): string | undefined {
 app.get('/uploads/:filename', (req: Request, res: Response) => {
   const rawName = String(req.params.filename || '');
   if (!/^[a-zA-Z0-9._-]+$/.test(rawName)) {
+    res.status(400).json({ error: 'Invalid file name.' });
+    return;
+  }
+  const resolvedPath = path.resolve(UPLOADS_DIR, rawName);
+  if (!resolvedPath.startsWith(UPLOADS_DIR + path.sep)) {
+    res.status(403).json({ error: 'Access denied.' });
+    return;
+  }
+  if (!fs.existsSync(resolvedPath)) {
+    res.status(404).json({ error: 'Image not found.' });
+    return;
+  }
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.sendFile(resolvedPath);
+});
+
+// ---------------- AUTH BLUEPRINT (/api/auth) ----------------
+const authRouter = express.Router();
+
+authRouter.post('/register', requireSafeOriginOrHeader, (req: Request, res: Response) => {
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  const loadStarter = Boolean(req.body?.loadStarter);
+
+  if (name.length < 2) {
+    res.status(400).json({ error: 'Please enter your full name.' });
+    return;
+  }
+  if (!isValidEmail(email)) {
+    res.status(400).json({ error: 'Please enter a valid email address.' });
+    return;
+  }
+  if (password.length < 8) {
+    res.status(400).json({ error: 'Password must be at least 8 characters long.' });
+    return;
+  }
+
+  const users = readCollection('users');
+  if (users.some((u) => u.email === email)) {
+    res.status(409).json({ error: 'An account with that email already exists.' });
+    return;
+  }
+
+  const now = new Date().toISOString();
+  const user: StoredUser = {
+    id: createId('usr'),
+    name: name.slice(0, 80),
+    email,
+    passwordHash: hashPassword(password),
+    studioTitle: `${name.split(' ')[0]} Studio`,
+    bio: 'Personal fashion styling archive and seasonal lookbooks.',
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  users.push(user);
+  writeCollection('users', users);
+
+  const settings = readCollection('settings');
+  settings.push(getDefaultSettings(user.id));
+  writeCollection('settings', settings);
+
+  if (loadStarter) {
+    const starter = buildStarterKitForUser(user.id);
+    writeCollection('wardrobe', [...readCollection('wardrobe'), ...starter.wardrobe]);
+    writeCollection('outfits', [...readCollection('outfits'), ...starter.outfits]);
+    writeCollection('palettes', [...readCollection('palettes'), ...starter.palettes]);
+    writeCollection('moodboards', [...readCollection('moodboards'), ...starter.moodboards]);
+    writeCollection('lookbooks', [...readCollection('lookbooks'), ...starter.lookbooks]);
+    writeCollection('calendar', [...readCollection('calendar'), ...starter.calendar]);
+    writeCollection('profiles', [...readCollection('profiles'), ...starter.profiles]);
+    writeCollection('projects', [...readCollection('projects'), ...starter.projects]);
+  }
+
+  const token = issueSession(user.id);
+  setSessionCookie(res, token);
+  res.status(201).json({ user: sanitizeUser(user), token });
+});
+
+authRouter.post('/login', requireSafeOriginOrHeader, (req: Request, res: Response) => {
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+
+  if (!isValidEmail(email) || !password) {
+    res.status(400).json({ error: 'Please enter both your email and password.' });
+    return;
+  }
+
+  const users = readCollection('users');
+  const user = users.find((u) => u.email === email);
+  if (!user || !verifyPassword(password, user.passwordHash)) {
+    res.status(401).json({ error: 'Email or password does not match our records.' });
+    return;
+  }
+
+  const token = issueSession(user.id);
