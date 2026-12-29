@@ -24,3 +24,29 @@ StyleMatrix is a digital fashion styling studio for composing outfits, organizin
 - **Frontend**: React, TypeScript, Vite, Tailwind CSS v4, Manrope typography, Phosphor icons, and jsPDF for local PDF generation.
 - **Backend**: Express (`server.ts`) with modular API routers and zero external API keys or databases required.
 - **Local JSON Storage** (`./data/*.json`): Automatic atomic writes with rotating backups inside `./data/backups/`.
+- **Local Image Uploads** (`./uploads/`): Magic byte and MIME validated image storage served safely with path boundary checks.
+- **Authentication**: Per user accounts with salted `scrypt` password hashing, timing safe verification, opaque SHA-256 hashed session tokens, `HttpOnly; Secure; SameSite=None; Partitioned` cookies, and in memory Bearer token support.
+
+## Design Tokens
+
+- Warm ivory canvas: `#F3EFE7`
+- Espresso anchor: `#302923`
+- Dusty rose accent: `#B87983` (accessible shade `#8F545E`)
+- Muted olive support: `#92927A` (accessible shade `#5E5E4B`)
+- Typeface: `Manrope`
+
+## Running Locally
+
+```bash
+npm install
+npm run dev
+```
+
+For production builds:
+
+```bash
+npm run build
+npm start
+```
+
+The server listens on `http://localhost:3000`.
