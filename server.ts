@@ -582,3 +582,101 @@ outfitsRouter.patch('/:id', requireSafeOriginOrHeader, (req, res) => {
   res.json(all[idx]);
 });
 
+outfitsRouter.post('/:id/duplicate', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('outfits');
+  const source = all.find((i) => i.id === req.params.id && i.userId === req.user!.id);
+  if (!source) {
+    res.status(404).json({ error: 'Outfit not found.' });
+    return;
+  }
+  const now = new Date().toISOString();
+  const copy: OutfitRecord = {
+    ...source,
+    id: createId('out'),
+    title: `${source.title} Copy`,
+    items: source.items.map((item) => ({ ...item, id: createId('lyr') })),
+    createdAt: now,
+    updatedAt: now,
+  };
+  all.unshift(copy);
+  writeCollection('outfits', all);
+  res.status(201).json(copy);
+});
+
+outfitsRouter.delete('/:id', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('outfits');
+  const next = all.filter((i) => !(i.id === req.params.id && i.userId === req.user!.id));
+  if (next.length === all.length) {
+    res.status(404).json({ error: 'Outfit not found.' });
+    return;
+  }
+  writeCollection('outfits', next);
+  res.json({ ok: true });
+});
+
+app.use('/api/outfits', outfitsRouter);
+
+// ---------------- MOODBOARDS BLUEPRINT ----------------
+const moodboardsRouter = express.Router();
+moodboardsRouter.use(requireAuth);
+
+moodboardsRouter.get('/', (req, res) => {
+  res.json(readCollection('moodboards').filter((i) => i.userId === req.user!.id));
+});
+
+moodboardsRouter.post('/', requireSafeOriginOrHeader, (req, res) => {
+  const now = new Date().toISOString();
+  const board: MoodboardRecord = {
+    id: createId('mbd'),
+    userId: req.user!.id,
+    title: typeof req.body?.title === 'string' && req.body.title.trim() ? req.body.title.trim().slice(0, 80) : 'Untitled Style Board',
+    theme: typeof req.body?.theme === 'string' ? req.body.theme.trim().slice(0, 120) : '',
+    season: req.body?.season || 'Autumn',
+    description: typeof req.body?.description === 'string' ? req.body.description.trim().slice(0, 400) : '',
+    canvasBg: typeof req.body?.canvasBg === 'string' ? req.body.canvasBg : '#FAF8F4',
+    elements: Array.isArray(req.body?.elements) ? req.body.elements : [],
+    createdAt: now,
+    updatedAt: now,
+  };
+  const all = readCollection('moodboards');
+  all.unshift(board);
+  writeCollection('moodboards', all);
+  res.status(201).json(board);
+});
+
+moodboardsRouter.patch('/:id', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('moodboards');
+  const idx = all.findIndex((i) => i.id === req.params.id && i.userId === req.user!.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Style board not found.' });
+    return;
+  }
+  const current = all[idx];
+  all[idx] = {
+    ...current,
+    title: typeof req.body?.title === 'string' && req.body.title.trim() ? req.body.title.trim().slice(0, 80) : current.title,
+    theme: typeof req.body?.theme === 'string' ? req.body.theme.trim().slice(0, 120) : current.theme,
+    season: req.body?.season || current.season,
+    description: typeof req.body?.description === 'string' ? req.body.description.slice(0, 400) : current.description,
+    canvasBg: typeof req.body?.canvasBg === 'string' ? req.body.canvasBg : current.canvasBg,
+    elements: Array.isArray(req.body?.elements) ? req.body.elements : current.elements,
+    updatedAt: new Date().toISOString(),
+  };
+  writeCollection('moodboards', all);
+  res.json(all[idx]);
+});
+
+moodboardsRouter.delete('/:id', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('moodboards');
+  const next = all.filter((i) => !(i.id === req.params.id && i.userId === req.user!.id));
+  if (next.length === all.length) {
+    res.status(404).json({ error: 'Style board not found.' });
+    return;
+  }
+  writeCollection('moodboards', next);
+  res.json({ ok: true });
+});
+
+app.use('/api/moodboards', moodboardsRouter);
+
+// ---------------- LOOKBOOKS BLUEPRINT ----------------
