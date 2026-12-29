@@ -485,3 +485,100 @@ wardrobeRouter.post('/', requireSafeOriginOrHeader, (req, res) => {
   writeCollection('wardrobe', all);
   res.status(201).json(item);
 });
+
+wardrobeRouter.patch('/:id', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('wardrobe');
+  const idx = all.findIndex((i) => i.id === req.params.id && i.userId === req.user!.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Wardrobe item not found.' });
+    return;
+  }
+  const current = all[idx];
+  all[idx] = {
+    ...current,
+    name: typeof req.body?.name === 'string' && req.body.name.trim() ? req.body.name.trim().slice(0, 80) : current.name,
+    category: req.body?.category || current.category,
+    color: typeof req.body?.color === 'string' ? req.body.color.trim().slice(0, 40) : current.color,
+    colorHex: typeof req.body?.colorHex === 'string' && /^#[0-9a-fA-F]{6}$/.test(req.body.colorHex) ? req.body.colorHex : current.colorHex,
+    brand: typeof req.body?.brand === 'string' ? req.body.brand.trim().slice(0, 60) : current.brand,
+    season: req.body?.season || current.season,
+    occasion: req.body?.occasion || current.occasion,
+    tags: Array.isArray(req.body?.tags) ? req.body.tags.map((t: unknown) => String(t).trim()).filter(Boolean).slice(0, 10) : current.tags,
+    imageUrl: req.body?.imageUrl !== undefined ? sanitizeSvgOrUrl(req.body.imageUrl) : current.imageUrl,
+    notes: typeof req.body?.notes === 'string' ? req.body.notes.trim().slice(0, 300) : current.notes,
+  };
+  writeCollection('wardrobe', all);
+  res.json(all[idx]);
+});
+
+wardrobeRouter.delete('/:id', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('wardrobe');
+  const next = all.filter((i) => !(i.id === req.params.id && i.userId === req.user!.id));
+  if (next.length === all.length) {
+    res.status(404).json({ error: 'Wardrobe item not found.' });
+    return;
+  }
+  writeCollection('wardrobe', next);
+  res.json({ ok: true });
+});
+
+app.use('/api/wardrobe', wardrobeRouter);
+
+// ---------------- OUTFITS BLUEPRINT ----------------
+const outfitsRouter = express.Router();
+outfitsRouter.use(requireAuth);
+
+outfitsRouter.get('/', (req, res) => {
+  res.json(readCollection('outfits').filter((i) => i.userId === req.user!.id));
+});
+
+outfitsRouter.post('/', requireSafeOriginOrHeader, (req, res) => {
+  const now = new Date().toISOString();
+  const outfit: OutfitRecord = {
+    id: createId('out'),
+    userId: req.user!.id,
+    title: typeof req.body?.title === 'string' && req.body.title.trim() ? req.body.title.trim().slice(0, 80) : 'Untitled Look',
+    season: req.body?.season || 'Autumn',
+    occasion: req.body?.occasion || 'Casual',
+    templateId: typeof req.body?.templateId === 'string' ? req.body.templateId : undefined,
+    canvasBg: typeof req.body?.canvasBg === 'string' ? req.body.canvasBg : '#FAF8F4',
+    notes: typeof req.body?.notes === 'string' ? req.body.notes.trim().slice(0, 500) : '',
+    items: Array.isArray(req.body?.items) ? req.body.items : [],
+    paletteColors: Array.isArray(req.body?.paletteColors) ? req.body.paletteColors.slice(0, 8) : [],
+    tags: Array.isArray(req.body?.tags) ? req.body.tags.slice(0, 12) : [],
+    isFavorite: Boolean(req.body?.isFavorite),
+    createdAt: now,
+    updatedAt: now,
+  };
+  const all = readCollection('outfits');
+  all.unshift(outfit);
+  writeCollection('outfits', all);
+  res.status(201).json(outfit);
+});
+
+outfitsRouter.patch('/:id', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('outfits');
+  const idx = all.findIndex((i) => i.id === req.params.id && i.userId === req.user!.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Outfit not found.' });
+    return;
+  }
+  const current = all[idx];
+  all[idx] = {
+    ...current,
+    title: typeof req.body?.title === 'string' && req.body.title.trim() ? req.body.title.trim().slice(0, 80) : current.title,
+    season: req.body?.season || current.season,
+    occasion: req.body?.occasion || current.occasion,
+    templateId: req.body?.templateId !== undefined ? req.body.templateId : current.templateId,
+    canvasBg: typeof req.body?.canvasBg === 'string' ? req.body.canvasBg : current.canvasBg,
+    notes: typeof req.body?.notes === 'string' ? req.body.notes.slice(0, 500) : current.notes,
+    items: Array.isArray(req.body?.items) ? req.body.items : current.items,
+    paletteColors: Array.isArray(req.body?.paletteColors) ? req.body.paletteColors.slice(0, 8) : current.paletteColors,
+    tags: Array.isArray(req.body?.tags) ? req.body.tags.slice(0, 12) : current.tags,
+    isFavorite: typeof req.body?.isFavorite === 'boolean' ? req.body.isFavorite : current.isFavorite,
+    updatedAt: new Date().toISOString(),
+  };
+  writeCollection('outfits', all);
+  res.json(all[idx]);
+});
+
