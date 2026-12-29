@@ -27,3 +27,33 @@ export async function apiRequest<T = unknown>(
 
   if (inMemoryToken) {
     headers.Authorization = `Bearer ${inMemoryToken}`;
+  }
+
+  const res = await fetch(url, {
+    ...options,
+    headers,
+    credentials: 'include',
+  });
+
+  if (!res.ok) {
+    let message = 'Something went wrong. Please try again.';
+    try {
+      const data = await res.json();
+      if (data?.error) message = data.error;
+    } catch {
+      // Keep default message
+    }
+    throw new ApiError(message, res.status);
+  }
+
+  if (res.status === 204) {
+    return undefined as T;
+  }
+
+  return (await res.json()) as T;
+}
+
+export function uid(prefix: string): string {
+  const rand = Math.random().toString(36).slice(2, 8);
+  return `${prefix}_${Date.now().toString(36)}_${rand}`;
+}
