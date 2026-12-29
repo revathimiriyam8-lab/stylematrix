@@ -80,3 +80,44 @@ export const FASHION_TEMPLATES: FashionTemplate[] = [
       { name: 'Ankle Boots', category: 'Shoes', svgKey: 'boots', colorHex: '#2E251F', x: 358, y: 312, width: 156, height: 142, rotation: 0, zIndex: 2, opacity: 1 },
       { name: 'Silk Scarf', category: 'Accessories', svgKey: 'scarf', colorHex: '#B87983', x: 52, y: 92, width: 142, height: 86, rotation: -12, zIndex: 3, opacity: 1 },
     ],
+  },
+  {
+    id: 'vintage',
+    name: 'Archive Trench',
+    style: 'Vintage',
+    season: 'Autumn',
+    occasion: 'Editorial',
+    description: 'Classic gabardine trench, satin midi skirt, and tortoiseshell eyewear.',
+    canvasBg: '#F3EFE7',
+    palette: ['#E8E0D1', '#805A42', '#EAE3D4', '#B87983'],
+    layers: [
+      { name: 'Belted Trench', category: 'Outerwear', svgKey: 'trench', colorHex: '#E8E0D1', x: 64, y: 36, width: 230, height: 344, rotation: -1, zIndex: 1, opacity: 1 },
+      { name: 'Column Midi Skirt', category: 'Bottoms', svgKey: 'skirt', colorHex: '#9C7C62', x: 332, y: 122, width: 190, height: 274, rotation: 2, zIndex: 1, opacity: 1 },
+      { name: 'Silk Camisole', category: 'Tops', svgKey: 'tank', colorHex: '#B87983', x: 346, y: 24, width: 152, height: 168, rotation: -1, zIndex: 2, opacity: 1 },
+      { name: 'Buckle Belt', category: 'Accessories', svgKey: 'belt', colorHex: '#302923', x: 186, y: 392, width: 174, height: 50, rotation: 0, zIndex: 3, opacity: 1 },
+    ],
+  },
+  {
+    id: 'experimental',
+    name: 'Tonal Asymmetry',
+    style: 'Experimental',
+    season: 'Winter',
+    occasion: 'Editorial',
+    description: 'Sculptural oversized layering mixing warm slate, dusty rose, and dark bark.',
+    canvasBg: '#E7E8E1',
+    palette: ['#6C7378', '#B87983', '#302923', '#F3EFE7'],
+    layers: [
+      { name: 'Wool Overcoat', category: 'Outerwear', svgKey: 'overcoat', colorHex: '#6C7378', x: 90, y: 38, width: 240, height: 356, rotation: -4, zIndex: 1, opacity: 1 },
+      { name: 'Silk Slip Dress', category: 'Dresses', svgKey: 'dress', colorHex: '#B87983', x: 248, y: 80, width: 196, height: 318, rotation: 5, zIndex: 2, opacity: 0.94 },
+      { name: 'Ankle Boots', category: 'Shoes', svgKey: 'boots', colorHex: '#2E251F', x: 390, y: 294, width: 164, height: 148, rotation: -6, zIndex: 3, opacity: 1 },
+      { name: 'Leather Tote', category: 'Accessories', svgKey: 'tote', colorHex: '#302923', x: 46, y: 288, width: 146, height: 158, rotation: 6, zIndex: 3, opacity: 1 },
+    ],
+  },
+];
+
+export function instantiateTemplate(template: FashionTemplate): CanvasLayerItem[] {
+  return template.layers.map((layer) => ({
+    ...layer,
+    id: uid('lyr'),
+  }));
+}
