@@ -95,3 +95,100 @@ function issueSession(userId: string): string {
   const sessions = readCollection('sessions').filter(
     (s) => new Date(s.expiresAt).getTime() > now.getTime(),
   );
+  sessions.push({
+    tokenHash,
+    userId,
+    createdAt: now.toISOString(),
+    expiresAt,
+  });
+  writeCollection('sessions', sessions);
+  return token;
+}
+
+function requireSafeOriginOrHeader(req: Request, res: Response, next: NextFunction): void {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    next();
+    return;
+  }
+  // If authenticated via Bearer token, browser CSRF cookies are not relied on.
+  if (req.headers.authorization?.startsWith('Bearer ')) {
+    next();
+    return;
+  }
+  const customHeader = req.headers['x-requested-with'];
+  if (customHeader === 'StyleMatrix') {
+    next();
+    return;
+  }
+  const origin = req.headers.origin;
+  const host = (req.headers['x-forwarded-host'] as string) || req.headers.host;
+  if (origin && host) {
+    try {
+      const originHost = new URL(origin).host;
+      if (originHost === host) {
+        next();
+        return;
+      }
+    } catch {
+      // Fall through to reject
+    }
+  }
+  res.status(403).json({ error: 'Request verification failed. Please reload the page and try again.' });
+}
+
+function requireAuth(req: Request, res: Response, next: NextFunction): void {
+  const token = getRequestToken(req);
+  if (!token) {
+    res.status(401).json({ error: 'Please sign in to access your studio.' });
+    return;
+  }
+  const tokenHash = hashSessionToken(token);
+  const now = Date.now();
+  const sessions = readCollection('sessions');
+  const session = sessions.find(
+    (s) => s.tokenHash === tokenHash && new Date(s.expiresAt).getTime() > now,
+  );
+  if (!session) {
+    res.status(401).json({ error: 'Your session expired. Please sign in again.' });
+    return;
+  }
+  const users = readCollection('users');
+  const user = users.find((u) => u.id === session.userId);
+  if (!user) {
+    res.status(401).json({ error: 'Account not found. Please sign in again.' });
+    return;
+  }
+  req.user = user;
+  req.sessionTokenHash = tokenHash;
+  next();
+}
+
+function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function getDefaultSettings(userId: string): UserSettings {
+  return {
+    userId,
+    autosave: true,
+    showGrid: true,
+    defaultSeason: 'Autumn',
+    defaultCanvasBg: '#FAF8F4',
+    exportFormat: 'png',
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+function sanitizeSvgOrUrl(val?: unknown): string | undefined {
+  if (typeof val !== 'string' || !val.trim()) return undefined;
+  const trimmed = val.trim();
+  if (trimmed.startsWith('/uploads/') || trimmed.startsWith('/src/assets/')) {
+    return trimmed;
+  }
+  return undefined;
+}
+
+// Serve uploaded images safely with path boundary checks and nosniff
+app.get('/uploads/:filename', (req: Request, res: Response) => {
+  const rawName = String(req.params.filename || '');
+  if (!/^[a-zA-Z0-9._-]+$/.test(rawName)) {
