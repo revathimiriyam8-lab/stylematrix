@@ -175,3 +175,63 @@ export function buildGarmentSvgMarkup(svgKey: string, colorHex: string): string 
         <path d="M40 68 L48 168 M140 68 L132 168" stroke="${shade}" stroke-width="2" opacity="0.65"/>
         <path d="M74 68 V88 H106 V68" stroke="${hi}" stroke-width="1.5" opacity="0.6"/>
       </svg>`;
+    case 'scarf':
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 110" fill="none">
+        <path d="M14 58 C46 12 96 18 116 42 C136 66 164 46 178 28 C176 62 146 92 104 82 C70 74 42 94 14 58Z" fill="${base}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M28 56 C56 30 88 34 108 52 C126 68 152 60 166 44" stroke="${hi}" stroke-width="3" opacity="0.65" stroke-linecap="round"/>
+        <path d="M36 68 C66 56 88 64 110 74" stroke="${shade}" stroke-width="2" opacity="0.6" stroke-linecap="round"/>
+      </svg>`;
+    case 'sunglasses':
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 70" fill="none">
+        <rect x="14" y="16" width="62" height="40" rx="14" fill="${deep}" stroke="${base}" stroke-width="6"/>
+        <rect x="104" y="16" width="62" height="40" rx="14" fill="${deep}" stroke="${base}" stroke-width="6"/>
+        <path d="M76 28 Q90 18 104 28" stroke="${base}" stroke-width="6" stroke-linecap="round"/>
+        <path d="M26 26 L44 26 L26 44 Z" fill="#FFFFFF" opacity="0.22"/>
+        <path d="M116 26 L134 26 L116 44 Z" fill="#FFFFFF" opacity="0.22"/>
+      </svg>`;
+    case 'belt':
+    default:
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 60" fill="none">
+        <rect x="12" y="18" width="186" height="22" rx="4" fill="${base}" stroke="${st}" stroke-width="2"/>
+        <rect x="34" y="12" width="32" height="34" rx="5" fill="none" stroke="${hi}" stroke-width="5"/>
+        <line x1="34" y1="29" x2="54" y2="29" stroke="${hi}" stroke-width="3"/>
+        <circle cx="144" cy="29" r="2.2" fill="${hi}"/>
+        <circle cx="160" cy="29" r="2.2" fill="${hi}"/>
+        <circle cx="176" cy="29" r="2.2" fill="${hi}"/>
+      </svg>`;
+  }
+}
+
+export function garmentToDataUrl(svgKey: string, colorHex: string): string {
+  const markup = buildGarmentSvgMarkup(svgKey, colorHex);
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
+}
+
+export const GarmentArtwork: React.FC<{
+  svgKey?: string;
+  imageUrl?: string;
+  colorHex: string;
+  alt: string;
+  className?: string;
+}> = ({ svgKey, imageUrl, colorHex, alt, className = '' }) => {
+  if (imageUrl) {
+    return (
+      <img
+        src={imageUrl}
+        alt={alt}
+        referrerPolicy="no-referrer"
+        draggable={false}
+        className={`w-full h-full object-contain select-none ${className}`}
+      />
+    );
+  }
+  const src = garmentToDataUrl(svgKey || 'blazer', colorHex || '#302923');
+  return (
+    <img
+      src={src}
+      alt={alt}
+      draggable={false}
+      className={`w-full h-full object-contain select-none ${className}`}
+    />
+  );
+};
