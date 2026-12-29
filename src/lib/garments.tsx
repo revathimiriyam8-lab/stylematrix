@@ -57,3 +57,62 @@ export function buildGarmentSvgMarkup(svgKey: string, colorHex: string): string 
         <circle cx="112" cy="176" r="4" fill="${deep}" stroke="${st}" stroke-width="1.2"/>
         <circle cx="112" cy="204" r="4" fill="${deep}" stroke="${st}" stroke-width="1.2"/>
         <path d="M58 118 L66 248" stroke="${shade}" stroke-width="2" opacity="0.55"/>
+        <path d="M182 118 L174 248" stroke="${shade}" stroke-width="2" opacity="0.55"/>
+      </svg>`;
+    case 'trench':
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 340" fill="none">
+        <path d="M86 24 L50 38 L18 142 L14 226 L48 228 L58 134 L48 314 L192 314 L182 134 L192 228 L226 226 L222 142 L190 38 L154 24 C140 42 100 42 86 24Z" fill="${base}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M86 24 L60 54 L94 74 L120 120 L146 74 L180 54 L154 24 C138 38 102 38 86 24Z" fill="${hi}" stroke="${st}" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M120 120 L120 314" stroke="${st}" stroke-width="1.5"/>
+        <path d="M56 168 Q120 182 184 168 L184 186 Q120 198 56 186Z" fill="${shade}" stroke="${st}" stroke-width="1.6"/>
+        <rect x="108" y="168" width="24" height="22" rx="3" fill="${deep}" stroke="${st}" stroke-width="1.5"/>
+        <path d="M110 186 L98 258 L112 260 L122 188" fill="${shade}" stroke="${st}" stroke-width="1.4" stroke-linejoin="round"/>
+        <circle cx="104" cy="112" r="3.4" fill="${deep}"/>
+        <circle cx="136" cy="112" r="3.4" fill="${deep}"/>
+        <circle cx="104" cy="144" r="3.4" fill="${deep}"/>
+        <circle cx="136" cy="144" r="3.4" fill="${deep}"/>
+        <circle cx="104" cy="218" r="3.4" fill="${deep}"/>
+        <circle cx="136" cy="218" r="3.4" fill="${deep}"/>
+        <path d="M18 206 H48 M192 206 H222" stroke="${st}" stroke-width="2" stroke-linecap="round"/>
+      </svg>`;
+    case 'overcoat':
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 340" fill="none">
+        <path d="M84 22 L48 38 L22 146 L20 232 L50 234 L60 138 L52 318 L188 318 L180 138 L190 234 L220 232 L218 146 L192 38 L156 22 C142 40 98 40 84 22Z" fill="${base}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M84 22 L120 132 L156 22" fill="${deep}" stroke="${st}" stroke-width="1.5"/>
+        <path d="M84 22 L64 78 L98 110 L120 162 L92 58Z" fill="${hi}" stroke="${st}" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M156 22 L176 78 L142 110 L120 162 L148 58Z" fill="${hi}" stroke="${st}" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M120 162 L120 318" stroke="${st}" stroke-width="1.6"/>
+        <circle cx="112" cy="186" r="4" fill="${deep}"/>
+        <circle cx="112" cy="228" r="4" fill="${deep}"/>
+        <path d="M68 214 L96 220 M172 214 L144 220" stroke="${st}" stroke-width="2" stroke-linecap="round"/>
+      </svg>`;
+    case 'shirt':
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 250" fill="none">
+        <path d="M78 26 L44 40 L16 112 L22 186 L50 188 L58 106 L58 220 Q110 238 162 220 L162 106 L170 188 L198 186 L204 112 L176 40 L142 26 C130 40 90 40 78 26Z" fill="${base}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M78 26 L110 54 L142 26 C130 16 90 16 78 26Z" fill="${shade}" stroke="${st}" stroke-width="1.6"/>
+        <path d="M78 26 L92 64 L110 50 L128 64 L142 26" fill="${hi}" stroke="${st}" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M110 50 L110 228" stroke="${st}" stroke-width="1.4"/>
+        <circle cx="110" cy="84" r="2.2" fill="${deep}"/>
+        <circle cx="110" cy="116" r="2.2" fill="${deep}"/>
+        <circle cx="110" cy="148" r="2.2" fill="${deep}"/>
+        <circle cx="110" cy="180" r="2.2" fill="${deep}"/>
+        <rect x="124" y="88" width="28" height="32" rx="3" stroke="${st}" stroke-width="1.3" fill="${hi}" opacity="0.7"/>
+        <path d="M22 172 H50 M170 172 H198" stroke="${st}" stroke-width="1.6"/>
+      </svg>`;
+    case 'knit':
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 230" fill="none">
+        <path d="M78 26 Q110 52 142 26 L176 40 L204 128 L194 196 L166 196 L160 112 L162 204 H58 L60 112 L54 196 L26 196 L16 128 L44 40 Z" fill="${base}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M74 26 Q110 62 146 26 Q142 18 110 20 Q78 18 74 26Z" fill="${shade}" stroke="${st}" stroke-width="1.6"/>
+        <rect x="58" y="190" width="104" height="16" rx="2" fill="${shade}" stroke="${st}" stroke-width="1.5"/>
+        <rect x="25" y="182" width="29" height="14" rx="2" fill="${shade}" stroke="${st}" stroke-width="1.4"/>
+        <rect x="166" y="182" width="29" height="14" rx="2" fill="${shade}" stroke="${st}" stroke-width="1.4"/>
+        <path d="M74 190 V206 M88 190 V206 M102 190 V206 M116 190 V206 M130 190 V206 M144 190 V206" stroke="${st}" stroke-width="1.1" opacity="0.5"/>
+        <path d="M76 58 Q110 82 144 58" stroke="${hi}" stroke-width="2.4" opacity="0.55" stroke-linecap="round"/>
+      </svg>`;
+    case 'tank':
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 220" fill="none">
+        <path d="M54 22 H66 L68 62 Q90 80 112 62 L114 22 H126 L132 74 L144 202 Q90 210 36 202 L48 74 Z" fill="${base}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M68 62 Q90 80 112 62" stroke="${hi}" stroke-width="3" opacity="0.7"/>
+        <path d="M66 108 Q64 156 58 200" stroke="${shade}" stroke-width="2" opacity="0.45"/>
+        <path d="M114 108 Q116 156 122 200" stroke="${hi}" stroke-width="2" opacity="0.45"/>
+      </svg>`;
