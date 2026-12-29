@@ -290,3 +290,100 @@ authRouter.post('/login', requireSafeOriginOrHeader, (req: Request, res: Respons
   }
 
   const token = issueSession(user.id);
+  setSessionCookie(res, token);
+  res.json({ user: sanitizeUser(user), token });
+});
+
+authRouter.post('/logout', requireSafeOriginOrHeader, (req: Request, res: Response) => {
+  const token = getRequestToken(req);
+  if (token) {
+    const tokenHash = hashSessionToken(token);
+    const sessions = readCollection('sessions').filter((s) => s.tokenHash !== tokenHash);
+    writeCollection('sessions', sessions);
+  }
+  clearSessionCookie(res);
+  res.json({ ok: true });
+});
+
+authRouter.get('/me', requireAuth, (req: Request, res: Response) => {
+  const settingsList = readCollection('settings');
+  const userSettings =
+    settingsList.find((s) => s.userId === req.user!.id) || getDefaultSettings(req.user!.id);
+  res.json({ user: sanitizeUser(req.user!), settings: userSettings });
+});
+
+authRouter.patch('/profile', requireAuth, requireSafeOriginOrHeader, (req: Request, res: Response) => {
+  const users = readCollection('users');
+  const idx = users.findIndex((u) => u.id === req.user!.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Account not found.' });
+    return;
+  }
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : users[idx].name;
+  const studioTitle =
+    typeof req.body?.studioTitle === 'string'
+      ? req.body.studioTitle.trim()
+      : users[idx].studioTitle;
+  const bio = typeof req.body?.bio === 'string' ? req.body.bio.trim() : users[idx].bio;
+
+  if (name.length < 2) {
+    res.status(400).json({ error: 'Name must be at least 2 characters.' });
+    return;
+  }
+
+  users[idx] = {
+    ...users[idx],
+    name: name.slice(0, 80),
+    studioTitle: studioTitle.slice(0, 80),
+    bio: bio.slice(0, 320),
+    updatedAt: new Date().toISOString(),
+  };
+  writeCollection('users', users);
+  res.json({ user: sanitizeUser(users[idx]) });
+});
+
+app.use('/api/auth', authRouter);
+
+// ---------------- UPLOADS BLUEPRINT (/api/uploads) ----------------
+app.post('/api/uploads', requireAuth, requireSafeOriginOrHeader, (req: Request, res: Response) => {
+  const dataUrl = typeof req.body?.dataUrl === 'string' ? req.body.dataUrl : '';
+  const match = /^data:(image\/(png|jpeg|webp|gif));base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
+  if (!match) {
+    res.status(400).json({ error: 'Upload failed. Choose a PNG, JPEG, WebP, or GIF image.' });
+    return;
+  }
+  const mimeType = match[1];
+  const ext = match[2] === 'jpeg' ? 'jpg' : match[2];
+  const buffer = Buffer.from(match[3], 'base64');
+
+  if (buffer.length > 10 * 1024 * 1024) {
+    res.status(413).json({ error: 'Upload failed. The image must be under 10 MB.' });
+    return;
+  }
+
+  // Basic magic byte validation
+  const isPng = buffer.length >= 4 && buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
+  const isJpg = buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  const isGif = buffer.length >= 3 && buffer[0] === 0x47 && buffer[1] === 0x49 && buffer[2] === 0x46;
+  const isWebp =
+    buffer.length >= 12 &&
+    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buffer.subarray(8, 12).toString('ascii') === 'WEBP';
+
+  if (
+    (mimeType === 'image/png' && !isPng) ||
+    (mimeType === 'image/jpeg' && !isJpg) ||
+    (mimeType === 'image/gif' && !isGif) ||
+    (mimeType === 'image/webp' && !isWebp)
+  ) {
+    res.status(400).json({ error: 'Upload failed. File content does not match the image format.' });
+    return;
+  }
+
+  const filename = `${crypto.randomUUID()}.${ext}`;
+  const target = path.resolve(UPLOADS_DIR, filename);
+  if (!target.startsWith(UPLOADS_DIR + path.sep)) {
+    res.status(400).json({ error: 'Invalid upload destination.' });
+    return;
+  }
+  fs.writeFileSync(target, buffer);
