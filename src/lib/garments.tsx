@@ -116,3 +116,62 @@ export function buildGarmentSvgMarkup(svgKey: string, colorHex: string): string 
         <path d="M66 108 Q64 156 58 200" stroke="${shade}" stroke-width="2" opacity="0.45"/>
         <path d="M114 108 Q116 156 122 200" stroke="${hi}" stroke-width="2" opacity="0.45"/>
       </svg>`;
+    case 'trousers':
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 330" fill="none">
+        <path d="M52 24 H158 L178 308 H118 L105 112 L92 308 H32 Z" fill="${base}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="52" y="24" width="106" height="22" fill="${shade}" stroke="${st}" stroke-width="1.6"/>
+        <path d="M105 46 V112" stroke="${st}" stroke-width="1.6"/>
+        <path d="M74 46 L68 128 M84 46 L78 104 M136 46 L142 128 M126 46 L132 104" stroke="${st}" stroke-width="1.3" opacity="0.7"/>
+        <path d="M64 132 L58 302 M146 132 L152 302" stroke="${hi}" stroke-width="2" opacity="0.45"/>
+        <circle cx="105" cy="35" r="3" fill="${deep}"/>
+      </svg>`;
+    case 'skirt':
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 290" fill="none">
+        <path d="M62 28 H138 L166 266 Q100 278 34 266 Z" fill="${base}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="62" y="28" width="76" height="18" fill="${shade}" stroke="${st}" stroke-width="1.5"/>
+        <path d="M84 46 L68 264 M116 46 L132 264" stroke="${hi}" stroke-width="2.2" opacity="0.5"/>
+        <path d="M100 46 L100 270" stroke="${shade}" stroke-width="1.6" opacity="0.45"/>
+      </svg>`;
+    case 'shorts':
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 170" fill="none">
+        <path d="M40 24 H150 L166 144 H104 L95 92 L86 144 H24 Z" fill="${base}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="40" y="24" width="110" height="20" fill="${shade}" stroke="${st}" stroke-width="1.6"/>
+        <path d="M95 44 V92" stroke="${st}" stroke-width="1.6"/>
+        <path d="M64 44 L58 102 M126 44 L132 102" stroke="${st}" stroke-width="1.4" opacity="0.65"/>
+        <circle cx="95" cy="34" r="3" fill="${deep}"/>
+      </svg>`;
+    case 'dress':
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 360" fill="none">
+        <path d="M72 22 V66 M148 22 V66" stroke="${st}" stroke-width="3" stroke-linecap="round"/>
+        <path d="M64 66 Q110 86 156 66 L146 138 Q174 236 178 338 Q110 350 42 338 Q46 236 74 138 Z" fill="${base}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M64 66 Q110 86 156 66" stroke="${hi}" stroke-width="3" opacity="0.65"/>
+        <path d="M88 122 Q74 220 72 334" stroke="${hi}" stroke-width="2.5" opacity="0.45"/>
+        <path d="M132 122 Q146 220 148 334" stroke="${shade}" stroke-width="2.5" opacity="0.45"/>
+      </svg>`;
+    case 'loafers':
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" fill="none">
+        <g transform="translate(8,8)">
+          <path d="M22 30 C22 10 66 10 66 30 L72 78 C72 98 20 100 18 78 Z" fill="${base}" stroke="${st}" stroke-width="2"/>
+          <path d="M22 48 Q45 38 68 48 L66 60 Q45 50 24 60 Z" fill="${shade}" stroke="${st}" stroke-width="1.4"/>
+          <path d="M32 30 Q45 20 58 30" stroke="${hi}" stroke-width="2" opacity="0.6"/>
+        </g>
+        <g transform="translate(92,16)">
+          <path d="M22 30 C22 10 66 10 66 30 L72 78 C72 98 20 100 18 78 Z" fill="${base}" stroke="${st}" stroke-width="2"/>
+          <path d="M22 48 Q45 38 68 48 L66 60 Q45 50 24 60 Z" fill="${shade}" stroke="${st}" stroke-width="1.4"/>
+          <path d="M32 30 Q45 20 58 30" stroke="${hi}" stroke-width="2" opacity="0.6"/>
+        </g>
+      </svg>`;
+    case 'boots':
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 160" fill="none">
+        <path d="M38 24 H84 V94 C84 114 148 112 152 130 V140 H36 Z" fill="${base}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M36 140 H72 V148 H36 Z M110 140 H152 V146 H110 Z" fill="${deep}" stroke="${st}" stroke-width="1.5"/>
+        <rect x="48" y="34" width="24" height="44" rx="10" fill="${shade}" stroke="${st}" stroke-width="1.3"/>
+        <path d="M90 112 Q122 114 146 126" stroke="${hi}" stroke-width="2" opacity="0.5"/>
+      </svg>`;
+    case 'tote':
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 190" fill="none">
+        <path d="M62 72 C62 18 118 18 118 72" stroke="${deep}" stroke-width="7" stroke-linecap="round"/>
+        <path d="M28 68 H152 L140 168 H40 Z" fill="${base}" stroke="${st}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M40 68 L48 168 M140 68 L132 168" stroke="${shade}" stroke-width="2" opacity="0.65"/>
+        <path d="M74 68 V88 H106 V68" stroke="${hi}" stroke-width="1.5" opacity="0.6"/>
+      </svg>`;
