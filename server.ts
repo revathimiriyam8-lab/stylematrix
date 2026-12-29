@@ -972,3 +972,101 @@ projectsRouter.patch('/:id', requireSafeOriginOrHeader, (req, res) => {
   const idx = all.findIndex((i) => i.id === req.params.id && i.userId === req.user!.id);
   if (idx === -1) {
     res.status(404).json({ error: 'Project not found.' });
+    return;
+  }
+  const current = all[idx];
+  all[idx] = {
+    ...current,
+    title: typeof req.body?.title === 'string' && req.body.title.trim() ? req.body.title.trim().slice(0, 80) : current.title,
+    description: typeof req.body?.description === 'string' ? req.body.description.slice(0, 400) : current.description,
+    season: req.body?.season || current.season,
+    status: req.body?.status || current.status,
+    outfitIds: Array.isArray(req.body?.outfitIds) ? req.body.outfitIds : current.outfitIds,
+    moodboardIds: Array.isArray(req.body?.moodboardIds) ? req.body.moodboardIds : current.moodboardIds,
+    lookbookIds: Array.isArray(req.body?.lookbookIds) ? req.body.lookbookIds : current.lookbookIds,
+    updatedAt: new Date().toISOString(),
+  };
+  writeCollection('projects', all);
+  res.json(all[idx]);
+});
+
+projectsRouter.post('/:id/duplicate', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('projects');
+  const source = all.find((i) => i.id === req.params.id && i.userId === req.user!.id);
+  if (!source) {
+    res.status(404).json({ error: 'Project not found.' });
+    return;
+  }
+  const now = new Date().toISOString();
+  const copy: ProjectRecord = {
+    ...source,
+    id: createId('prj'),
+    title: `${source.title} Copy`,
+    createdAt: now,
+    updatedAt: now,
+  };
+  all.unshift(copy);
+  writeCollection('projects', all);
+  res.status(201).json(copy);
+});
+
+projectsRouter.delete('/:id', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('projects');
+  const next = all.filter((i) => !(i.id === req.params.id && i.userId === req.user!.id));
+  if (next.length === all.length) {
+    res.status(404).json({ error: 'Project not found.' });
+    return;
+  }
+  writeCollection('projects', next);
+  res.json({ ok: true });
+});
+
+app.use('/api/projects', projectsRouter);
+
+// Export full studio JSON backup for the authenticated user
+app.get('/api/export/backup', requireAuth, (req, res) => {
+  const uid = req.user!.id;
+  res.setHeader('Content-Disposition', 'attachment; filename="stylematrix-backup.json"');
+  res.json({
+    exportedAt: new Date().toISOString(),
+    user: sanitizeUser(req.user!),
+    wardrobe: readCollection('wardrobe').filter((i) => i.userId === uid),
+    outfits: readCollection('outfits').filter((i) => i.userId === uid),
+    moodboards: readCollection('moodboards').filter((i) => i.userId === uid),
+    lookbooks: readCollection('lookbooks').filter((i) => i.userId === uid),
+    palettes: readCollection('palettes').filter((i) => i.userId === uid),
+    calendar: readCollection('calendar').filter((i) => i.userId === uid),
+    profiles: readCollection('profiles').filter((i) => i.userId === uid),
+    projects: readCollection('projects').filter((i) => i.userId === uid),
+  });
+});
+
+// Unknown API routes return JSON 404
+app.use('/api/*', (_req, res) => {
+  res.status(404).json({ error: 'Endpoint not found.' });
+});
+
+async function startServer() {
+  if (process.env.NODE_ENV !== 'production') {
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.resolve(process.cwd(), 'dist');
+    app.use(express.static(distDir));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.resolve(distDir, 'index.html'));
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`StyleMatrix studio listening on http://localhost:${PORT}`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start StyleMatrix server:', err);
+  process.exit(1);
+});
