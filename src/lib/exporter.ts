@@ -130,3 +130,70 @@ export async function renderOutfitToCanvas(outfit: OutfitRecord, scale = 2): Pro
   ctx.fillStyle = '#D6CEBE';
   ctx.fillRect(0, baseH, baseW, 1);
 
+  ctx.fillStyle = '#302923';
+  ctx.font = '600 18px Manrope, sans-serif';
+  ctx.fillText(outfit.title, 28, baseH + 36);
+
+  ctx.fillStyle = '#6C6055';
+  ctx.font = '400 12px Manrope, sans-serif';
+  ctx.fillText(`${outfit.season}  ·  ${outfit.occasion}  ·  ${outfit.items.length} pieces`, 28, baseH + 58);
+
+  const colors = outfit.paletteColors?.length ? outfit.paletteColors : ['#F3EFE7', '#302923', '#B87983'];
+  colors.slice(0, 5).forEach((hex, idx) => {
+    ctx.fillStyle = hex;
+    ctx.fillRect(baseW - 28 - (colors.slice(0, 5).length - idx) * 26, baseH + 30, 20, 20);
+    ctx.strokeStyle = '#C9BFAE';
+    ctx.lineWidth = 0.8;
+    ctx.strokeRect(baseW - 28 - (colors.slice(0, 5).length - idx) * 26, baseH + 30, 20, 20);
+  });
+
+  return canvas;
+}
+
+export async function renderMoodboardToCanvas(board: MoodboardRecord, scale = 2): Promise<HTMLCanvasElement> {
+  const baseW = 720;
+  const baseH = 500;
+  const footerH = 72;
+  const canvas = document.createElement('canvas');
+  canvas.width = baseW * scale;
+  canvas.height = (baseH + footerH) * scale;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas unavailable.');
+
+  ctx.scale(scale, scale);
+  ctx.fillStyle = board.canvasBg || '#FAF8F4';
+  ctx.fillRect(0, 0, baseW, baseH);
+
+  const sorted = [...board.elements].sort((a, b) => a.zIndex - b.zIndex);
+  for (const el of sorted) {
+    ctx.save();
+    const cx = el.x + el.width / 2;
+    const cy = el.y + el.height / 2;
+    ctx.translate(cx, cy);
+    ctx.rotate(((el.rotation || 0) * Math.PI) / 180);
+
+    if (el.kind === 'swatch') {
+      ctx.fillStyle = el.colorHex || '#B87983';
+      ctx.fillRect(-el.width / 2, -el.height / 2, el.width, el.height - 24);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(-el.width / 2, el.height / 2 - 24, el.width, 24);
+      ctx.fillStyle = '#302923';
+      ctx.font = '500 11px Manrope, sans-serif';
+      ctx.fillText(el.label, -el.width / 2 + 8, el.height / 2 - 8);
+    } else if (el.kind === 'note') {
+      ctx.fillStyle = '#F3EFE7';
+      ctx.fillRect(-el.width / 2, -el.height / 2, el.width, el.height);
+      ctx.strokeStyle = '#D6CEBE';
+      ctx.strokeRect(-el.width / 2, -el.height / 2, el.width, el.height);
+      ctx.fillStyle = '#302923';
+      ctx.font = '600 12px Manrope, sans-serif';
+      ctx.fillText(el.label, -el.width / 2 + 12, -el.height / 2 + 24);
+      ctx.font = '400 11px Manrope, sans-serif';
+      ctx.fillStyle = '#5A4F46';
+      const words = (el.value || '').split(' ');
+      let line = '';
+      let y = -el.height / 2 + 44;
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > el.width - 24) {
+          ctx.fillText(line, -el.width / 2 + 12, y);
