@@ -875,3 +875,100 @@ profilesRouter.post('/', requireSafeOriginOrHeader, (req, res) => {
     res.status(400).json({ error: 'Please name your style profile.' });
     return;
   }
+  const all = readCollection('profiles');
+  const profile: StyleProfileRecord = {
+    id: createId('prf'),
+    userId: req.user!.id,
+    name: name.slice(0, 80),
+    aesthetic: typeof req.body?.aesthetic === 'string' ? req.body.aesthetic.trim().slice(0, 120) : '',
+    description: typeof req.body?.description === 'string' ? req.body.description.trim().slice(0, 400) : '',
+    keywords: Array.isArray(req.body?.keywords) ? req.body.keywords.slice(0, 10) : [],
+    seasons: Array.isArray(req.body?.seasons) ? req.body.seasons : ['Autumn'],
+    preferredColors: Array.isArray(req.body?.preferredColors) ? req.body.preferredColors.slice(0, 8) : ['#F3EFE7', '#302923'],
+    isActive: Boolean(req.body?.isActive),
+    createdAt: new Date().toISOString(),
+  };
+  if (profile.isActive) {
+    for (const p of all) {
+      if (p.userId === req.user!.id) p.isActive = false;
+    }
+  }
+  all.unshift(profile);
+  writeCollection('profiles', all);
+  res.status(201).json(profile);
+});
+
+profilesRouter.patch('/:id', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('profiles');
+  const idx = all.findIndex((i) => i.id === req.params.id && i.userId === req.user!.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Style profile not found.' });
+    return;
+  }
+  if (req.body?.isActive === true) {
+    for (const p of all) {
+      if (p.userId === req.user!.id) p.isActive = false;
+    }
+  }
+  const current = all[idx];
+  all[idx] = {
+    ...current,
+    name: typeof req.body?.name === 'string' && req.body.name.trim() ? req.body.name.trim().slice(0, 80) : current.name,
+    aesthetic: typeof req.body?.aesthetic === 'string' ? req.body.aesthetic.trim().slice(0, 120) : current.aesthetic,
+    description: typeof req.body?.description === 'string' ? req.body.description.trim().slice(0, 400) : current.description,
+    keywords: Array.isArray(req.body?.keywords) ? req.body.keywords.slice(0, 10) : current.keywords,
+    seasons: Array.isArray(req.body?.seasons) ? req.body.seasons : current.seasons,
+    preferredColors: Array.isArray(req.body?.preferredColors) ? req.body.preferredColors.slice(0, 8) : current.preferredColors,
+    isActive: typeof req.body?.isActive === 'boolean' ? req.body.isActive : current.isActive,
+  };
+  writeCollection('profiles', all);
+  res.json(all[idx]);
+});
+
+profilesRouter.delete('/:id', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('profiles');
+  const next = all.filter((i) => !(i.id === req.params.id && i.userId === req.user!.id));
+  if (next.length === all.length) {
+    res.status(404).json({ error: 'Style profile not found.' });
+    return;
+  }
+  writeCollection('profiles', next);
+  res.json({ ok: true });
+});
+
+app.use('/api/profiles', profilesRouter);
+
+// ---------------- PROJECTS BLUEPRINT ----------------
+const projectsRouter = express.Router();
+projectsRouter.use(requireAuth);
+
+projectsRouter.get('/', (req, res) => {
+  res.json(readCollection('projects').filter((i) => i.userId === req.user!.id));
+});
+
+projectsRouter.post('/', requireSafeOriginOrHeader, (req, res) => {
+  const now = new Date().toISOString();
+  const project: ProjectRecord = {
+    id: createId('prj'),
+    userId: req.user!.id,
+    title: typeof req.body?.title === 'string' && req.body.title.trim() ? req.body.title.trim().slice(0, 80) : 'Untitled Project',
+    description: typeof req.body?.description === 'string' ? req.body.description.trim().slice(0, 400) : '',
+    season: req.body?.season || 'Autumn',
+    status: req.body?.status || 'Draft',
+    outfitIds: Array.isArray(req.body?.outfitIds) ? req.body.outfitIds : [],
+    moodboardIds: Array.isArray(req.body?.moodboardIds) ? req.body.moodboardIds : [],
+    lookbookIds: Array.isArray(req.body?.lookbookIds) ? req.body.lookbookIds : [],
+    createdAt: now,
+    updatedAt: now,
+  };
+  const all = readCollection('projects');
+  all.unshift(project);
+  writeCollection('projects', all);
+  res.status(201).json(project);
+});
+
+projectsRouter.patch('/:id', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('projects');
+  const idx = all.findIndex((i) => i.id === req.params.id && i.userId === req.user!.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Project not found.' });
