@@ -53,3 +53,59 @@ export function hexToHsl(hex: string): { h: number; s: number; l: number } {
       case b:
         h = (r - g) / d + 4;
         break;
+    }
+    h *= 60;
+  }
+  return { h, s: s * 100, l: l * 100 };
+}
+
+export function hslToHex(h: number, s: number, l: number): string {
+  const hue = ((h % 360) + 360) % 360;
+  const sat = clamp(s, 0, 100) / 100;
+  const lig = clamp(l, 0, 100) / 100;
+
+  const c = (1 - Math.abs(2 * lig - 1)) * sat;
+  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+  const m = lig - c / 2;
+
+  let r = 0;
+  let g = 0;
+  let b = 0;
+
+  if (hue < 60) [r, g, b] = [c, x, 0];
+  else if (hue < 120) [r, g, b] = [x, c, 0];
+  else if (hue < 180) [r, g, b] = [0, c, x];
+  else if (hue < 240) [r, g, b] = [0, x, c];
+  else if (hue < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+
+  return rgbToHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
+}
+
+export function getContrastText(hex: string): string {
+  const { r, g, b } = hexToRgb(hex);
+  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+  return yiq >= 150 ? '#302923' : '#FAF8F4';
+}
+
+export type HarmonyMode = 'Monochrome' | 'Analogous' | 'Complementary' | 'Triadic' | 'Editorial Neutral';
+
+export function generateHarmonyPalette(
+  baseHex: string,
+  mode: HarmonyMode,
+): Array<{ hex: string; name: string; role: string }> {
+  const { h, s, l } = hexToHsl(baseHex);
+
+  switch (mode) {
+    case 'Monochrome':
+      return [
+        { hex: hslToHex(h, clamp(s * 0.45, 8, 30), 92), name: 'Soft Wash', role: 'Highlight' },
+        { hex: hslToHex(h, clamp(s * 0.7, 10, 45), clamp(l + 18, 52, 82)), name: 'Mid Tint', role: 'Support' },
+        { hex: baseHex.toUpperCase(), name: 'Core Shade', role: 'Base' },
+        { hex: hslToHex(h, clamp(s * 0.9, 12, 50), clamp(l - 22, 16, 40)), name: 'Deep Anchor', role: 'Anchor' },
+      ];
+    case 'Analogous':
+      return [
+        { hex: '#F3EFE7', name: 'Warm Ivory', role: 'Canvas' },
+        { hex: hslToHex(h - 28, clamp(s, 14, 52), clamp(l + 8, 34, 70)), name: 'Left Shift', role: 'Support' },
+        { hex: baseHex.toUpperCase(), name: 'Core Tone', role: 'Base' },
