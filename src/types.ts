@@ -136,3 +136,73 @@ export interface ColorPaletteRecord {
   name: string;
   mood: string;
   harmonyType: 'Monochrome' | 'Analogous' | 'Complementary' | 'Triadic' | 'Editorial Neutral' | 'Custom';
+  colors: Array<{ hex: string; name: string; role: string }>;
+  notes: string;
+  createdAt: string;
+}
+
+export interface CalendarEntryRecord {
+  id: string;
+  userId: string;
+  date: string;
+  outfitId: string;
+  occasion: string;
+  location: string;
+  notes: string;
+  status: 'planned' | 'worn';
+  createdAt: string;
+}
+
+export interface StyleProfileRecord {
+  id: string;
+  userId: string;
+  name: string;
+  aesthetic: string;
+  description: string;
+  keywords: string[];
+  seasons: Season[];
+  preferredColors: string[];
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface ProjectRecord {
+  id: string;
+  userId: string;
+  title: string;
+  description: string;
+  season: Season;
+  status: 'Draft' | 'In Progress' | 'Ready' | 'Archived';
+  outfitIds: string[];
+  moodboardIds: string[];
+  lookbookIds: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StudioState {
+  wardrobe: WardrobeItem[];
+  outfits: OutfitRecord[];
+  moodboards: MoodboardRecord[];
+  lookbooks: LookbookRecord[];
+  palettes: ColorPaletteRecord[];
+  calendar: CalendarEntryRecord[];
+  profiles: StyleProfileRecord[];
+  projects: ProjectRecord[];
+  settings: UserSettings;
+}
+
+export type StudioModule =
+  | 'dashboard'
+  | 'composer'
+  | 'wardrobe'
+  | 'moodboards'
+  | 'colors'
+  | 'lookbooks'
+  | 'profiles'
+  | 'seasons'
+  | 'calendar'
+  | 'templates'
+  | 'exports'
+  | 'projects'
+  | 'settings';
