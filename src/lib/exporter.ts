@@ -263,3 +263,70 @@ export async function exportOutfitPdf(outfit: OutfitRecord) {
 
   if (outfit.notes) {
     pdf.setTextColor(48, 41, 35);
+    pdf.setFontSize(11);
+    const lines = pdf.splitTextToSize(outfit.notes, imgW);
+    pdf.text(lines, 44, Math.min(130 + imgH, 760));
+  }
+
+  const safeName = outfit.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  pdf.save(`${safeName || 'outfit'}.pdf`);
+}
+
+export async function exportMoodboardPng(board: MoodboardRecord) {
+  const canvas = await renderMoodboardToCanvas(board, 2);
+  const safeName = board.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  triggerDownload(canvas.toDataURL('image/png'), `${safeName || 'style-board'}.png`);
+}
+
+export async function exportLookbookPdf(lookbook: LookbookRecord, outfits: OutfitRecord[]) {
+  const pdf = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+  const pageW = pdf.internal.pageSize.getWidth();
+  const pageH = pdf.internal.pageSize.getHeight();
+
+  for (let i = 0; i < lookbook.pages.length; i++) {
+    if (i > 0) pdf.addPage();
+    const page = lookbook.pages[i];
+    pdf.setFillColor(243, 239, 231);
+    pdf.rect(0, 0, pageW, pageH, 'F');
+
+    pdf.setTextColor(48, 41, 35);
+    pdf.setFontSize(10);
+    pdf.text(`${lookbook.title}  /  Page ${i + 1} of ${lookbook.pages.length}`, 48, 42);
+
+    pdf.setFontSize(28);
+    pdf.text(page.heading || lookbook.title, 48, 92);
+
+    if (page.body) {
+      pdf.setFontSize(12);
+      pdf.setTextColor(90, 79, 70);
+      const lines = pdf.splitTextToSize(page.body, 320);
+      pdf.text(lines, 48, 124);
+    }
+
+    page.swatchColors.slice(0, 5).forEach((hex, idx) => {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      if (!Number.isNaN(num)) {
+        pdf.setFillColor((num >> 16) & 255, (num >> 8) & 255, num & 255);
+        pdf.rect(48 + idx * 36, pageH - 72, 26, 26, 'F');
+      }
+    });
+
+    const linkedOutfits = page.outfitIds
+      .map((id) => outfits.find((o) => o.id === id))
+      .filter((o): o is OutfitRecord => Boolean(o));
+
+    if (linkedOutfits.length === 1) {
+      const canvas = await renderOutfitToCanvas(linkedOutfits[0], 1.5);
+      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 400, 96, 390, 368);
+    } else if (linkedOutfits.length >= 2) {
+      const c1 = await renderOutfitToCanvas(linkedOutfits[0], 1.5);
+      const c2 = await renderOutfitToCanvas(linkedOutfits[1], 1.5);
+      pdf.addImage(c1.toDataURL('image/png'), 'PNG', 392, 118, 200, 189);
+      pdf.addImage(c2.toDataURL('image/png'), 'PNG', 604, 118, 200, 189);
+    }
+  }
+
+  const safeName = lookbook.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  pdf.save(`${safeName || 'lookbook'}.pdf`);
+}
