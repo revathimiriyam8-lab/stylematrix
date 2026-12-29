@@ -680,3 +680,100 @@ moodboardsRouter.delete('/:id', requireSafeOriginOrHeader, (req, res) => {
 app.use('/api/moodboards', moodboardsRouter);
 
 // ---------------- LOOKBOOKS BLUEPRINT ----------------
+const lookbooksRouter = express.Router();
+lookbooksRouter.use(requireAuth);
+
+lookbooksRouter.get('/', (req, res) => {
+  res.json(readCollection('lookbooks').filter((i) => i.userId === req.user!.id));
+});
+
+lookbooksRouter.post('/', requireSafeOriginOrHeader, (req, res) => {
+  const now = new Date().toISOString();
+  const book: LookbookRecord = {
+    id: createId('lbk'),
+    userId: req.user!.id,
+    title: typeof req.body?.title === 'string' && req.body.title.trim() ? req.body.title.trim().slice(0, 80) : 'New Lookbook',
+    subtitle: typeof req.body?.subtitle === 'string' ? req.body.subtitle.trim().slice(0, 120) : '',
+    season: req.body?.season || 'Autumn',
+    pages: Array.isArray(req.body?.pages) ? req.body.pages : [],
+    createdAt: now,
+    updatedAt: now,
+  };
+  const all = readCollection('lookbooks');
+  all.unshift(book);
+  writeCollection('lookbooks', all);
+  res.status(201).json(book);
+});
+
+lookbooksRouter.patch('/:id', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('lookbooks');
+  const idx = all.findIndex((i) => i.id === req.params.id && i.userId === req.user!.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Lookbook not found.' });
+    return;
+  }
+  const current = all[idx];
+  all[idx] = {
+    ...current,
+    title: typeof req.body?.title === 'string' && req.body.title.trim() ? req.body.title.trim().slice(0, 80) : current.title,
+    subtitle: typeof req.body?.subtitle === 'string' ? req.body.subtitle.slice(0, 120) : current.subtitle,
+    season: req.body?.season || current.season,
+    pages: Array.isArray(req.body?.pages) ? req.body.pages : current.pages,
+    updatedAt: new Date().toISOString(),
+  };
+  writeCollection('lookbooks', all);
+  res.json(all[idx]);
+});
+
+lookbooksRouter.post('/:id/duplicate', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('lookbooks');
+  const source = all.find((i) => i.id === req.params.id && i.userId === req.user!.id);
+  if (!source) {
+    res.status(404).json({ error: 'Lookbook not found.' });
+    return;
+  }
+  const now = new Date().toISOString();
+  const copy: LookbookRecord = {
+    ...source,
+    id: createId('lbk'),
+    title: `${source.title} Copy`,
+    pages: source.pages.map((p) => ({ ...p, id: createId('pg') })),
+    createdAt: now,
+    updatedAt: now,
+  };
+  all.unshift(copy);
+  writeCollection('lookbooks', all);
+  res.status(201).json(copy);
+});
+
+lookbooksRouter.delete('/:id', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('lookbooks');
+  const next = all.filter((i) => !(i.id === req.params.id && i.userId === req.user!.id));
+  if (next.length === all.length) {
+    res.status(404).json({ error: 'Lookbook not found.' });
+    return;
+  }
+  writeCollection('lookbooks', next);
+  res.json({ ok: true });
+});
+
+app.use('/api/lookbooks', lookbooksRouter);
+
+// ---------------- PALETTES BLUEPRINT ----------------
+const palettesRouter = express.Router();
+palettesRouter.use(requireAuth);
+
+palettesRouter.get('/', (req, res) => {
+  res.json(readCollection('palettes').filter((i) => i.userId === req.user!.id));
+});
+
+palettesRouter.post('/', requireSafeOriginOrHeader, (req, res) => {
+  const record: ColorPaletteRecord = {
+    id: createId('pal'),
+    userId: req.user!.id,
+    name: typeof req.body?.name === 'string' && req.body.name.trim() ? req.body.name.trim().slice(0, 80) : 'Untitled Palette',
+    mood: typeof req.body?.mood === 'string' ? req.body.mood.trim().slice(0, 80) : '',
+    harmonyType: req.body?.harmonyType || 'Custom',
+    colors: Array.isArray(req.body?.colors) ? req.body.colors.slice(0, 8) : [],
+    notes: typeof req.body?.notes === 'string' ? req.body.notes.trim().slice(0, 300) : '',
+    createdAt: new Date().toISOString(),
