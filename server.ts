@@ -777,3 +777,101 @@ palettesRouter.post('/', requireSafeOriginOrHeader, (req, res) => {
     colors: Array.isArray(req.body?.colors) ? req.body.colors.slice(0, 8) : [],
     notes: typeof req.body?.notes === 'string' ? req.body.notes.trim().slice(0, 300) : '',
     createdAt: new Date().toISOString(),
+  };
+  const all = readCollection('palettes');
+  all.unshift(record);
+  writeCollection('palettes', all);
+  res.status(201).json(record);
+});
+
+palettesRouter.delete('/:id', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('palettes');
+  const next = all.filter((i) => !(i.id === req.params.id && i.userId === req.user!.id));
+  if (next.length === all.length) {
+    res.status(404).json({ error: 'Palette not found.' });
+    return;
+  }
+  writeCollection('palettes', next);
+  res.json({ ok: true });
+});
+
+app.use('/api/palettes', palettesRouter);
+
+// ---------------- CALENDAR BLUEPRINT ----------------
+const calendarRouter = express.Router();
+calendarRouter.use(requireAuth);
+
+calendarRouter.get('/', (req, res) => {
+  res.json(readCollection('calendar').filter((i) => i.userId === req.user!.id));
+});
+
+calendarRouter.post('/', requireSafeOriginOrHeader, (req, res) => {
+  const date = typeof req.body?.date === 'string' ? req.body.date : '';
+  const outfitId = typeof req.body?.outfitId === 'string' ? req.body.outfitId : '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !outfitId) {
+    res.status(400).json({ error: 'Please choose a valid date and outfit.' });
+    return;
+  }
+  const entry: CalendarEntryRecord = {
+    id: createId('cal'),
+    userId: req.user!.id,
+    date,
+    outfitId,
+    occasion: typeof req.body?.occasion === 'string' ? req.body.occasion.trim().slice(0, 80) : 'Daily look',
+    location: typeof req.body?.location === 'string' ? req.body.location.trim().slice(0, 80) : '',
+    notes: typeof req.body?.notes === 'string' ? req.body.notes.trim().slice(0, 300) : '',
+    status: req.body?.status === 'worn' ? 'worn' : 'planned',
+    createdAt: new Date().toISOString(),
+  };
+  const all = readCollection('calendar');
+  all.unshift(entry);
+  writeCollection('calendar', all);
+  res.status(201).json(entry);
+});
+
+calendarRouter.patch('/:id', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('calendar');
+  const idx = all.findIndex((i) => i.id === req.params.id && i.userId === req.user!.id);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Calendar entry not found.' });
+    return;
+  }
+  const current = all[idx];
+  all[idx] = {
+    ...current,
+    status: req.body?.status === 'worn' ? 'worn' : req.body?.status === 'planned' ? 'planned' : current.status,
+    occasion: typeof req.body?.occasion === 'string' ? req.body.occasion.trim().slice(0, 80) : current.occasion,
+    location: typeof req.body?.location === 'string' ? req.body.location.trim().slice(0, 80) : current.location,
+    notes: typeof req.body?.notes === 'string' ? req.body.notes.trim().slice(0, 300) : current.notes,
+  };
+  writeCollection('calendar', all);
+  res.json(all[idx]);
+});
+
+calendarRouter.delete('/:id', requireSafeOriginOrHeader, (req, res) => {
+  const all = readCollection('calendar');
+  const next = all.filter((i) => !(i.id === req.params.id && i.userId === req.user!.id));
+  if (next.length === all.length) {
+    res.status(404).json({ error: 'Calendar entry not found.' });
+    return;
+  }
+  writeCollection('calendar', next);
+  res.json({ ok: true });
+});
+
+app.use('/api/calendar', calendarRouter);
+
+// ---------------- STYLE PROFILES BLUEPRINT ----------------
+const profilesRouter = express.Router();
+profilesRouter.use(requireAuth);
+
+profilesRouter.get('/', (req, res) => {
+  res.json(readCollection('profiles').filter((i) => i.userId === req.user!.id));
+});
+
+profilesRouter.post('/', requireSafeOriginOrHeader, (req, res) => {
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  if (!name) {
+    res.status(400).json({ error: 'Please name your style profile.' });
+    return;
+  }
