@@ -109,3 +109,59 @@ export function generateHarmonyPalette(
         { hex: '#F3EFE7', name: 'Warm Ivory', role: 'Canvas' },
         { hex: hslToHex(h - 28, clamp(s, 14, 52), clamp(l + 8, 34, 70)), name: 'Left Shift', role: 'Support' },
         { hex: baseHex.toUpperCase(), name: 'Core Tone', role: 'Base' },
+        { hex: hslToHex(h + 28, clamp(s, 14, 52), clamp(l - 8, 22, 62)), name: 'Right Shift', role: 'Accent' },
+      ];
+    case 'Complementary':
+      return [
+        { hex: '#FAF8F4', name: 'Soft Cream', role: 'Canvas' },
+        { hex: baseHex.toUpperCase(), name: 'Core Tone', role: 'Base' },
+        { hex: hslToHex(h + 180, clamp(s * 0.65, 14, 48), clamp(l, 32, 66)), name: 'Complement', role: 'Accent' },
+        { hex: hslToHex(h + 180, clamp(s * 0.35, 10, 26), 22), name: 'Grounded Dark', role: 'Anchor' },
+      ];
+    case 'Triadic':
+      return [
+        { hex: baseHex.toUpperCase(), name: 'Core Tone', role: 'Base' },
+        { hex: hslToHex(h + 120, clamp(s * 0.6, 12, 42), clamp(l + 4, 34, 64)), name: 'Triad Two', role: 'Support' },
+        { hex: hslToHex(h + 240, clamp(s * 0.55, 12, 42), clamp(l + 10, 42, 72)), name: 'Triad Three', role: 'Accent' },
+        { hex: '#302923', name: 'Espresso', role: 'Anchor' },
+      ];
+    case 'Editorial Neutral':
+    default:
+      return [
+        { hex: '#F3EFE7', name: 'Warm Ivory', role: 'Canvas' },
+        { hex: '#302923', name: 'Espresso', role: 'Anchor' },
+        { hex: baseHex.toUpperCase(), name: 'Focal Accent', role: 'Accent' },
+        { hex: hslToHex(h + 95, 16, 52), name: 'Muted Support', role: 'Support' },
+      ];
+  }
+}
+
+export function colorDistance(hexA: string, hexB: string): number {
+  const a = hexToRgb(hexA);
+  const b = hexToRgb(hexB);
+  return Math.sqrt((a.r - b.r) ** 2 + (a.g - b.g) ** 2 + (a.b - b.b) ** 2);
+}
+
+export const STUDIO_CANVAS_BACKGROUNDS = [
+  { label: 'Warm Paper', hex: '#FAF8F4' },
+  { label: 'Warm Ivory', hex: '#F3EFE7' },
+  { label: 'Oatmeal', hex: '#EAE4D8' },
+  { label: 'Soft Rose', hex: '#F1E6E7' },
+  { label: 'Muted Sage', hex: '#E7E8E1' },
+  { label: 'Dark Espresso', hex: '#302923' },
+];
+
+export const CURATED_COLORS = [
+  { name: 'Warm Ivory', hex: '#F3EFE7' },
+  { name: 'Chalk White', hex: '#F7F4EE' },
+  { name: 'Espresso', hex: '#302923' },
+  { name: 'Dusty Rose', hex: '#B87983' },
+  { name: 'Rosewood', hex: '#8F545E' },
+  { name: 'Muted Olive', hex: '#7D7E67' },
+  { name: 'Sage Grey', hex: '#92927A' },
+  { name: 'Warm Cognac', hex: '#805A42' },
+  { name: 'Camel Sand', hex: '#C2A88B' },
+  { name: 'Charcoal', hex: '#3E3A36' },
+  { name: 'Soft Slate', hex: '#6C7378' },
+  { name: 'Deep Navy', hex: '#2D3440' },
+];
