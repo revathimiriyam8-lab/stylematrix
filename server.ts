@@ -387,3 +387,101 @@ app.post('/api/uploads', requireAuth, requireSafeOriginOrHeader, (req: Request, 
     return;
   }
   fs.writeFileSync(target, buffer);
+  res.status(201).json({ url: `/uploads/${filename}`, filename });
+});
+
+// ---------------- STARTER KIT & SETTINGS ----------------
+app.post('/api/starter/load', requireAuth, requireSafeOriginOrHeader, (req: Request, res: Response) => {
+  const existingWardrobe = readCollection('wardrobe').filter((w) => w.userId === req.user!.id);
+  if (existingWardrobe.length > 0 && !req.body?.force) {
+    res.status(409).json({ error: 'Your wardrobe already contains pieces. Remove them or confirm to add starter pieces.' });
+    return;
+  }
+  const starter = buildStarterKitForUser(req.user!.id);
+  writeCollection('wardrobe', [...readCollection('wardrobe'), ...starter.wardrobe]);
+  writeCollection('outfits', [...readCollection('outfits'), ...starter.outfits]);
+  writeCollection('palettes', [...readCollection('palettes'), ...starter.palettes]);
+  writeCollection('moodboards', [...readCollection('moodboards'), ...starter.moodboards]);
+  writeCollection('lookbooks', [...readCollection('lookbooks'), ...starter.lookbooks]);
+  writeCollection('calendar', [...readCollection('calendar'), ...starter.calendar]);
+  writeCollection('profiles', [...readCollection('profiles'), ...starter.profiles]);
+  writeCollection('projects', [...readCollection('projects'), ...starter.projects]);
+  res.status(201).json({ ok: true, counts: { wardrobe: starter.wardrobe.length, outfits: starter.outfits.length } });
+});
+
+app.get('/api/settings', requireAuth, (req: Request, res: Response) => {
+  const settings = readCollection('settings');
+  const current = settings.find((s) => s.userId === req.user!.id) || getDefaultSettings(req.user!.id);
+  res.json(current);
+});
+
+app.patch('/api/settings', requireAuth, requireSafeOriginOrHeader, (req: Request, res: Response) => {
+  const settings = readCollection('settings');
+  const idx = settings.findIndex((s) => s.userId === req.user!.id);
+  const current = idx === -1 ? getDefaultSettings(req.user!.id) : settings[idx];
+  const updated: UserSettings = {
+    ...current,
+    autosave: typeof req.body?.autosave === 'boolean' ? req.body.autosave : current.autosave,
+    showGrid: typeof req.body?.showGrid === 'boolean' ? req.body.showGrid : current.showGrid,
+    defaultSeason: typeof req.body?.defaultSeason === 'string' ? (req.body.defaultSeason as UserSettings['defaultSeason']) : current.defaultSeason,
+    defaultCanvasBg: typeof req.body?.defaultCanvasBg === 'string' ? req.body.defaultCanvasBg : current.defaultCanvasBg,
+    exportFormat: req.body?.exportFormat === 'pdf' ? 'pdf' : 'png',
+    updatedAt: new Date().toISOString(),
+  };
+  if (idx === -1) settings.push(updated);
+  else settings[idx] = updated;
+  writeCollection('settings', settings);
+  res.json(updated);
+});
+
+// ---------------- STUDIO AGGREGATE (/api/studio) ----------------
+app.get('/api/studio', requireAuth, (req: Request, res: Response) => {
+  const uid = req.user!.id;
+  res.json({
+    wardrobe: readCollection('wardrobe').filter((i) => i.userId === uid),
+    outfits: readCollection('outfits').filter((i) => i.userId === uid),
+    moodboards: readCollection('moodboards').filter((i) => i.userId === uid),
+    lookbooks: readCollection('lookbooks').filter((i) => i.userId === uid),
+    palettes: readCollection('palettes').filter((i) => i.userId === uid),
+    calendar: readCollection('calendar').filter((i) => i.userId === uid),
+    profiles: readCollection('profiles').filter((i) => i.userId === uid),
+    projects: readCollection('projects').filter((i) => i.userId === uid),
+    settings: readCollection('settings').find((s) => s.userId === uid) || getDefaultSettings(uid),
+  });
+});
+
+// ---------------- WARDROBE BLUEPRINT ----------------
+const wardrobeRouter = express.Router();
+wardrobeRouter.use(requireAuth);
+
+wardrobeRouter.get('/', (req, res) => {
+  res.json(readCollection('wardrobe').filter((i) => i.userId === req.user!.id));
+});
+
+wardrobeRouter.post('/', requireSafeOriginOrHeader, (req, res) => {
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  if (!name) {
+    res.status(400).json({ error: 'Please enter a garment name.' });
+    return;
+  }
+  const item: WardrobeItem = {
+    id: createId('itm'),
+    userId: req.user!.id,
+    name: name.slice(0, 80),
+    category: req.body?.category || 'Tops',
+    color: typeof req.body?.color === 'string' ? req.body.color.trim().slice(0, 40) : 'Neutral',
+    colorHex: typeof req.body?.colorHex === 'string' && /^#[0-9a-fA-F]{6}$/.test(req.body.colorHex) ? req.body.colorHex : '#302923',
+    brand: typeof req.body?.brand === 'string' ? req.body.brand.trim().slice(0, 60) : 'Personal Archive',
+    season: req.body?.season || 'All Season',
+    occasion: req.body?.occasion || 'Casual',
+    tags: Array.isArray(req.body?.tags) ? req.body.tags.map((t: unknown) => String(t).trim()).filter(Boolean).slice(0, 10) : [],
+    imageUrl: sanitizeSvgOrUrl(req.body?.imageUrl),
+    svgKey: typeof req.body?.svgKey === 'string' ? req.body.svgKey : undefined,
+    notes: typeof req.body?.notes === 'string' ? req.body.notes.trim().slice(0, 300) : '',
+    createdAt: new Date().toISOString(),
+  };
+  const all = readCollection('wardrobe');
+  all.unshift(item);
+  writeCollection('wardrobe', all);
+  res.status(201).json(item);
+});
