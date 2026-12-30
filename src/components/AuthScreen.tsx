@@ -168,3 +168,89 @@ export const AuthScreen: React.FC<{
                 <label htmlFor="auth-email" className="block title-4 text-[#302923] mb-2">
                   Email address
                 </label>
+                <input
+                  id="auth-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="clara@ateliermail.com"
+                  autoComplete="email"
+                  className="w-full px-3 py-2.5 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] text-[#302923] body-6 placeholder:text-[#8E8276] focus:border-[#302923]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="auth-password" className="block title-4 text-[#302923] mb-2">
+                  Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="auth-password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={mode === 'register' ? 'Minimum 8 characters' : 'Your password'}
+                    autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                    className="w-full px-3 py-2.5 pr-11 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] text-[#302923] body-6 placeholder:text-[#8E8276] focus:border-[#302923]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-md text-[#5A4F46] hover:text-[#302923]"
+                  >
+                    {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              {mode === 'register' && (
+                <label className="flex items-start gap-3 p-3 rounded-lg border border-[#E2DACB] bg-[#F3EFE7] cursor-pointer">
+                  <span
+                    className={`mt-0.5 w-5 h-5 rounded flex items-center justify-center border shrink-0 transition-colors ${
+                      loadStarter
+                        ? 'bg-[#302923] border-[#302923] text-[#F3EFE7]'
+                        : 'bg-[#FFFFFF] border-[#B8AE9B]'
+                    }`}
+                  >
+                    {loadStarter && <Check size={13} weight="bold" />}
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={loadStarter}
+                    onChange={(e) => setLoadStarter(e.target.checked)}
+                    className="sr-only"
+                  />
+                  <span className="text-left">
+                    <span className="block title-4 text-[#302923]">Include editorial starter capsule</span>
+                    <span className="block caption-5 text-[#5A4F46] mt-0.5">
+                      Adds 12 neutral garments, 3 layered outfits, 2 palettes, a moodboard, and an editable lookbook.
+                    </span>
+                  </span>
+                </label>
+              )}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full py-2.5 px-4 rounded-lg bg-[#302923] text-[#F3EFE7] hover:bg-[#423931] disabled:opacity-60 button-md btn-press mt-2"
+              >
+                {submitting
+                  ? mode === 'register'
+                    ? 'Creating studio'
+                    : 'Signing in'
+                  : mode === 'register'
+                    ? 'Create free studio'
+                    : 'Sign in to studio'}
+              </button>
+            </form>
+
+            <p className="caption-5 text-[#6C6055] mt-6">
+              Passwords are hashed with scrypt before saving. No external APIs or paid accounts required.
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
