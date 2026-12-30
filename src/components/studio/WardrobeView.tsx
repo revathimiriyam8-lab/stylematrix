@@ -569,3 +569,99 @@ export const WardrobeView: React.FC<{
             <label className="block">
               <span className="title-4 text-[#302923] block mb-1.5">Season</span>
               <select
+                value={season}
+                onChange={(e) => setSeason(e.target.value as Season)}
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+              >
+                {SEASONS.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="title-4 text-[#302923] block mb-1.5">Occasion</span>
+              <select
+                value={occasion}
+                onChange={(e) => setOccasion(e.target.value as Occasion)}
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+              >
+                {OCCASIONS.map((o) => (
+                  <option key={o} value={o}>{o}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div>
+            <span className="title-4 text-[#302923] block mb-2">Primary color swatch</span>
+            <div className="flex flex-wrap items-center gap-2">
+              {CURATED_COLORS.map((c) => (
+                <button
+                  key={c.hex}
+                  type="button"
+                  title={c.name}
+                  onClick={() => {
+                    setColorHex(c.hex);
+                    setColorName(c.name);
+                  }}
+                  style={{ backgroundColor: c.hex }}
+                  className={`w-8 h-8 rounded-lg border ${
+                    colorHex.toUpperCase() === c.hex.toUpperCase()
+                      ? 'border-[#8F545E] ring-2 ring-[#8F545E]/40'
+                      : 'border-[#C9BFAE]'
+                  }`}
+                />
+              ))}
+              <input
+                type="color"
+                aria-label="Custom garment color"
+                value={colorHex}
+                onChange={(e) => setColorHex(e.target.value)}
+                className="w-9 h-8 rounded border border-[#C9BFAE] cursor-pointer"
+              />
+            </div>
+          </div>
+
+          <label className="block">
+            <span className="title-4 text-[#302923] block mb-1.5">Tags (comma separated)</span>
+            <input
+              type="text"
+              value={tagsText}
+              onChange={(e) => setTagsText(e.target.value)}
+              placeholder="tailoring, linen, layering"
+              className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+            />
+          </label>
+
+          <label className="block">
+            <span className="title-4 text-[#302923] block mb-1.5">Notes</span>
+            <textarea
+              rows={2}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Fabric weight, care detail, or styling note"
+              className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+            />
+          </label>
+
+          <div className="flex justify-end gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="px-4 py-2 rounded-lg border border-[#B8AE9B] bg-[#F3EFE7] text-[#302923] button-sm btn-press"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-4 py-2 rounded-lg bg-[#302923] text-[#F3EFE7] hover:bg-[#423931] disabled:opacity-60 button-sm btn-press"
+            >
+              {saving ? 'Saving' : editing ? 'Save changes' : 'Add garment'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+};
