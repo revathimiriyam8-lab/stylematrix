@@ -142,3 +142,75 @@ export interface CalendarEntryRecord {
   location: string;
   notes: string;
   status: 'planned' | 'worn';
+  createdAt: string;
+}
+
+export interface StyleProfileRecord {
+  id: string;
+  userId: string;
+  name: string;
+  aesthetic: string;
+  description: string;
+  keywords: string[];
+  seasons: WardrobeItem['season'][];
+  preferredColors: string[];
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface ProjectRecord {
+  id: string;
+  userId: string;
+  title: string;
+  description: string;
+  season: WardrobeItem['season'];
+  status: 'Draft' | 'In Progress' | 'Ready' | 'Archived';
+  outfitIds: string[];
+  moodboardIds: string[];
+  lookbookIds: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserSettings {
+  userId: string;
+  autosave: boolean;
+  showGrid: boolean;
+  defaultSeason: WardrobeItem['season'];
+  defaultCanvasBg: string;
+  exportFormat: 'png' | 'pdf';
+  updatedAt: string;
+}
+
+export type CollectionMap = {
+  users: StoredUser[];
+  sessions: SessionRecord[];
+  wardrobe: WardrobeItem[];
+  outfits: OutfitRecord[];
+  moodboards: MoodboardRecord[];
+  lookbooks: LookbookRecord[];
+  palettes: ColorPaletteRecord[];
+  calendar: CalendarEntryRecord[];
+  profiles: StyleProfileRecord[];
+  projects: ProjectRecord[];
+  settings: UserSettings[];
+};
+
+export type CollectionName = keyof CollectionMap;
+
+export const DATA_DIR = path.resolve(process.cwd(), 'data');
+export const BACKUP_DIR = path.resolve(DATA_DIR, 'backups');
+export const UPLOADS_DIR = path.resolve(process.cwd(), 'uploads');
+
+export function ensureStorageDirs(): void {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.mkdirSync(BACKUP_DIR, { recursive: true });
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
+
+function filePathFor(name: CollectionName): string {
+  return path.resolve(DATA_DIR, `${name}.json`);
+}
+
+export function readCollection<K extends CollectionName>(name: K): CollectionMap[K] {
+  ensureStorageDirs();
