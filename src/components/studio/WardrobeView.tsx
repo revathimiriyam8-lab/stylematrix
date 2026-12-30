@@ -379,3 +379,98 @@ export const WardrobeView: React.FC<{
                     onClick={() => openEdit(item)}
                     aria-label={`Edit ${item.name}`}
                     className="w-9 h-9 rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] text-[#302923] hover:bg-[#EAE4D8] flex items-center justify-center btn-press"
+                  >
+                    <PencilSimple size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete(item)}
+                    aria-label={`Delete ${item.name}`}
+                    className="w-9 h-9 rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] text-[#9B3B3B] hover:bg-[#F4E6E6] flex items-center justify-center btn-press"
+                  >
+                    <Trash size={15} />
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* Add / Edit Garment Modal */}
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editing ? 'Edit garment' : 'Add wardrobe garment'}
+        maxWidth="max-w-2xl"
+      >
+        <form onSubmit={handleSave} className="space-y-5">
+          {formError && (
+            <div className="p-3 rounded-lg border border-[#9B3B3B] bg-[#F4E6E6] text-[#7D2B2B] body-6">
+              {formError}
+            </div>
+          )}
+
+          {/* Upload or vector preview */}
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+            <div className="sm:col-span-5 aspect-square rounded-xl border border-[#D6CEBE] checker-surface p-4 flex items-center justify-center overflow-hidden">
+              {processedDataUrl || uploadedUrl ? (
+                <img
+                  src={processedDataUrl || uploadedUrl}
+                  alt="Garment upload preview"
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <GarmentArtwork svgKey={svgKey} colorHex={colorHex} alt={name || 'Garment preview'} />
+              )}
+            </div>
+            <div className="sm:col-span-7 space-y-3">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[#B8AE9B] bg-[#F3EFE7] text-[#302923] hover:bg-[#EAE4D8] button-sm btn-press"
+                >
+                  <UploadSimple size={16} />
+                  <span>Upload photo</span>
+                </button>
+                {(processedDataUrl || uploadedUrl) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRawUploadDataUrl(null);
+                      setProcessedDataUrl(null);
+                      setUploadedUrl(undefined);
+                    }}
+                    className="px-3 py-2 rounded-lg border border-[#D6CEBE] bg-[#FAF8F4] caption-4 text-[#5A4F46]"
+                  >
+                    Use studio plate
+                  </button>
+                )}
+              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) handleFilePick(file);
+                }}
+                className="sr-only"
+              />
+
+              {rawUploadDataUrl && (
+                <div className="p-3 rounded-xl border border-[#E2DACB] bg-[#F3EFE7] space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="caption-4 text-[#302923]">Local background cleanup</span>
+                    <span className="caption-5 text-[#6C6055] tabular">Tol {bgTolerance}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={12}
+                    max={90}
+                    value={bgTolerance}
+                    onChange={(e) => setBgTolerance(Number(e.target.value))}
+                    className="w-full accent-[#302923]"
+                  />
+                  <div className="flex items-center gap-2">
