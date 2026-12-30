@@ -83,3 +83,88 @@ export const AuthScreen: React.FC<{
               alt="Curated neutral capsule wardrobe hanging on a matte espresso rail"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-x-0 bottom-0 p-8 bg-[#302923]/78 text-[#F3EFE7]">
+              <p className="caption-4 text-[#EAE4D8] mb-2">Private studio workspace</p>
+              <p className="heading-5 text-[#F3EFE7] mb-2">Build looks with calm precision</p>
+              <p className="body-6 text-[#EAE4D8]">
+                Every wardrobe item, moodboard, palette, and lookbook saves directly to your local studio archive.
+              </p>
+            </div>
+          </div>
+
+          {/* Form side */}
+          <div className="p-8 sm:p-10 flex flex-col justify-center">
+            <div className="mb-8">
+              <div className="inline-flex p-1 bg-[#EAE4D8] rounded-xl mb-6">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('register');
+                    setError('');
+                  }}
+                  className={`px-4 py-2 rounded-lg button-sm whitespace-nowrap btn-press ${
+                    mode === 'register'
+                      ? 'bg-[#FAF8F4] text-[#302923]'
+                      : 'text-[#5A4F46] hover:text-[#302923]'
+                  }`}
+                >
+                  Create account
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('login');
+                    setError('');
+                  }}
+                  className={`px-4 py-2 rounded-lg button-sm whitespace-nowrap btn-press ${
+                    mode === 'login'
+                      ? 'bg-[#FAF8F4] text-[#302923]'
+                      : 'text-[#5A4F46] hover:text-[#302923]'
+                  }`}
+                >
+                  Sign in
+                </button>
+              </div>
+
+              <h1 className="heading-4 text-[#302923] mb-2">
+                {mode === 'register' ? 'Open your styling studio' : 'Return to your archive'}
+              </h1>
+              <p className="body-6 text-[#5A4F46]">
+                {mode === 'register'
+                  ? 'Start organizing garments and composing layered outfits in local storage.'
+                  : 'Enter your email and password to open your saved looks and collections.'}
+              </p>
+            </div>
+
+            {error && (
+              <div
+                role="alert"
+                className="mb-6 p-3 rounded-lg border border-[#9B3B3B] bg-[#F4E6E6] text-[#7D2B2B] body-6"
+              >
+                {error}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              {mode === 'register' && (
+                <div>
+                  <label htmlFor="auth-name" className="block title-4 text-[#302923] mb-2">
+                    Full name
+                  </label>
+                  <input
+                    id="auth-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Clara Bennett"
+                    autoComplete="name"
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] text-[#302923] body-6 placeholder:text-[#8E8276] focus:border-[#302923]"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="auth-email" className="block title-4 text-[#302923] mb-2">
+                  Email address
+                </label>
