@@ -875,3 +875,113 @@ export const OutfitComposerView: React.FC<{
                     aria-label="Flip layer horizontally"
                     className="w-9 h-9 rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] text-[#302923] hover:bg-[#EAE4D8] flex items-center justify-center"
                   >
+                    <FlipHorizontal size={16} />
+                  </button>
+                </div>
+
+                <label className="block">
+                  <span className="flex justify-between caption-4 text-[#5A4F46] mb-1">
+                    <span>Scale width</span>
+                    <span className="tabular">{selectedLayer.width} px</span>
+                  </span>
+                  <input
+                    type="range"
+                    min={64}
+                    max={400}
+                    value={selectedLayer.width}
+                    onChange={(e) => {
+                      const nextW = Number(e.target.value);
+                      const ratio = selectedLayer.height / Math.max(1, selectedLayer.width);
+                      updateSelected({ width: nextW, height: Math.round(nextW * ratio) });
+                    }}
+                    className="w-full accent-[#302923]"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="flex justify-between caption-4 text-[#5A4F46] mb-1">
+                    <span>Rotation</span>
+                    <span className="tabular">{selectedLayer.rotation}°</span>
+                  </span>
+                  <input
+                    type="range"
+                    min={-45}
+                    max={45}
+                    value={selectedLayer.rotation}
+                    onChange={(e) => updateSelected({ rotation: Number(e.target.value) })}
+                    className="w-full accent-[#302923]"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="flex justify-between caption-4 text-[#5A4F46] mb-1">
+                    <span>Opacity</span>
+                    <span className="tabular">{Math.round((selectedLayer.opacity ?? 1) * 100)}%</span>
+                  </span>
+                  <input
+                    type="range"
+                    min={25}
+                    max={100}
+                    value={Math.round((selectedLayer.opacity ?? 1) * 100)}
+                    onChange={(e) => updateSelected({ opacity: Number(e.target.value) / 100 })}
+                    className="w-full accent-[#302923]"
+                  />
+                </label>
+
+                {!selectedLayer.imageUrl && (
+                  <div>
+                    <p className="caption-4 text-[#5A4F46] mb-2">Garment tone</p>
+                    <div className="grid grid-cols-6 gap-1.5">
+                      {CURATED_COLORS.map((c) => (
+                        <button
+                          key={c.hex}
+                          type="button"
+                          onClick={() => updateSelected({ colorHex: c.hex })}
+                          title={c.name}
+                          aria-label={`Tint ${c.name}`}
+                          style={{ backgroundColor: c.hex }}
+                          className={`h-7 rounded-md border ${
+                            selectedLayer.colorHex.toUpperCase() === c.hex.toUpperCase()
+                              ? 'border-[#8F545E] ring-1 ring-[#8F545E]'
+                              : 'border-[#C9BFAE]'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="h-px bg-[#E2DACB]" />
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <p className="title-4 text-[#302923]">Outfit details</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="block">
+                    <span className="caption-5 text-[#6C6055] block mb-1">Season</span>
+                    <select
+                      value={season}
+                      onChange={(e) => {
+                        setSeason(e.target.value as Season);
+                        setDirty(true);
+                      }}
+                      className="w-full px-2.5 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] caption-4 text-[#302923]"
+                    >
+                      {SEASONS.map((s) => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="caption-5 text-[#6C6055] block mb-1">Occasion</span>
+                    <select
+                      value={occasion}
+                      onChange={(e) => {
+                        setOccasion(e.target.value as Occasion);
+                        setDirty(true);
+                      }}
+                      className="w-full px-2.5 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] caption-4 text-[#302923]"
+                    >
+                      {OCCASIONS.map((o) => (
+                        <option key={o} value={o}>{o}</option>
+                      ))}
