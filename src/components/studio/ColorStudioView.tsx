@@ -203,3 +203,106 @@ export const ColorStudioView: React.FC<{
                   className="h-44 rounded-2xl border border-[#D6CEBE] p-4 flex flex-col justify-between"
                 >
                   <span className="caption-4 opacity-85">{swatch.role}</span>
+                  <div>
+                    <p className="title-4">{swatch.name}</p>
+                    <p className="caption-5 tabular opacity-80">{swatch.hex}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="title-2 text-[#302923]">Matching wardrobe pieces</h2>
+              <span className="caption-5 text-[#6C6055]">Closest tonal matches</span>
+            </div>
+
+            {matchedPieces.length === 0 ? (
+              <p className="body-6 text-[#6C6055]">
+                Add pieces to your Digital Wardrobe to preview automatic color pairings here.
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {matchedPieces.map(({ item }) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onSendToComposer(item)}
+                    className="p-2.5 rounded-xl border border-[#E2DACB] bg-[#F3EFE7] hover:border-[#8F545E] text-left transition-colors"
+                  >
+                    <div className="h-20 mb-2 flex items-center justify-center">
+                      <GarmentArtwork
+                        svgKey={item.svgKey}
+                        imageUrl={item.imageUrl}
+                        colorHex={item.colorHex}
+                        alt={item.name}
+                      />
+                    </div>
+                    <p className="caption-4 text-[#302923] truncate">{item.name}</p>
+                    <div className="flex items-center justify-between gap-1 mt-0.5">
+                      <span className="caption-5 text-[#6C6055] truncate">{item.color}</span>
+                      <ArrowRight size={12} className="text-[#5A4F46] shrink-0" />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Saved Palettes */}
+      <section className="space-y-4">
+        <h2 className="heading-5 text-[#302923]">Saved palettes</h2>
+        {palettes.length === 0 ? (
+          <div className="p-8 rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4]">
+            <p className="body-6 text-[#5A4F46]">
+              No saved palettes yet. Use the color harmony builder above to store reusable seasonal palettes.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {palettes.map((pal) => (
+              <article
+                key={pal.id}
+                className="rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] p-4 flex flex-col"
+              >
+                <div className="grid grid-cols-4 gap-1.5 mb-3">
+                  {pal.colors.slice(0, 4).map((c, idx) => (
+                    <div
+                      key={`${pal.id}-${idx}`}
+                      style={{ backgroundColor: c.hex }}
+                      title={`${c.name} ${c.hex}`}
+                      className="h-16 rounded-lg border border-[#D6CEBE]"
+                    />
+                  ))}
+                </div>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="title-3 text-[#302923]">{pal.name}</h3>
+                    <p className="caption-5 text-[#6C6055]">
+                      {pal.harmonyType}
+                      {pal.mood ? ` · ${pal.mood}` : ''}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${pal.name}`}
+                    onClick={() => void handleDelete(pal.id, pal.name)}
+                    className="w-8 h-8 rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] text-[#9B3B3B] hover:bg-[#F4E6E6] flex items-center justify-center"
+                  >
+                    <Trash size={14} />
+                  </button>
+                </div>
+                {pal.notes && (
+                  <p className="caption-5 text-[#5A4F46] mt-2">{pal.notes}</p>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+};
