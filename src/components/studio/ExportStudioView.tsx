@@ -86,3 +86,91 @@ export const ExportStudioView: React.FC<{
                         void runExport(`opdf-${outfit.id}`, () => exportOutfitPdf(outfit), `${outfit.title} PDF`)
                       }
                       className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#B8AE9B] bg-[#F3EFE7] text-[#302923] hover:bg-[#EAE4D8] button-sm btn-press"
+                    >
+                      <FilePdf size={16} />
+                      <span>PDF</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Moodboards export */}
+      <section className="space-y-3">
+        <h2 className="heading-5 text-[#302923]">Style boards</h2>
+        {moodboards.length === 0 ? (
+          <div className="p-6 rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] body-6 text-[#5A4F46]">
+            No style boards created yet.
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] p-4 space-y-3">
+            {moodboards.map((board, idx) => (
+              <div key={board.id}>
+                {idx > 0 && <div className="h-px bg-[#E2DACB] mb-3" />}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p className="title-3 text-[#302923]">{board.title}</p>
+                    <p className="caption-5 text-[#6C6055]">
+                      {board.season} · {board.elements.length} pinned elements
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={busyKey === `mb-${board.id}`}
+                    onClick={() =>
+                      void runExport(`mb-${board.id}`, () => exportMoodboardPng(board), `${board.title} PNG`)
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#B8AE9B] bg-[#F3EFE7] text-[#302923] hover:bg-[#EAE4D8] button-sm btn-press"
+                  >
+                    <DownloadSimple size={16} />
+                    <span>Export PNG</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Lookbooks export */}
+      <section className="space-y-3">
+        <h2 className="heading-5 text-[#302923]">Editorial lookbooks</h2>
+        {lookbooks.length === 0 ? (
+          <div className="p-6 rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] body-6 text-[#5A4F46]">
+            No lookbooks created yet.
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] p-4 space-y-3">
+            {lookbooks.map((book, idx) => (
+              <div key={book.id}>
+                {idx > 0 && <div className="h-px bg-[#E2DACB] mb-3" />}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p className="title-3 text-[#302923]">{book.title}</p>
+                    <p className="caption-5 text-[#6C6055]">
+                      {book.season} · {book.pages.length} editorial pages
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={busyKey === `lb-${book.id}`}
+                    onClick={() =>
+                      void runExport(`lb-${book.id}`, () => exportLookbookPdf(book, outfits), `${book.title} PDF`)
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#B8AE9B] bg-[#F3EFE7] text-[#302923] hover:bg-[#EAE4D8] button-sm btn-press"
+                  >
+                    <FilePdf size={16} />
+                    <span>Export PDF</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+};
