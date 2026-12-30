@@ -200,3 +200,104 @@ export const LookbookView: React.FC<{
         <div>
           <h1 className="heading-3 text-[#302923]">Lookbook creator</h1>
           <p className="body-6 text-[#5A4F46] mt-1">
+            Compose multi page editorial spreads linked to saved outfits and export landscape PDF editions.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Select lookbook"
+            value={activeId || ''}
+            onChange={(e) => setActiveId(e.target.value || null)}
+            className="px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FAF8F4] caption-1 text-[#302923]"
+          >
+            <option value="">New lookbook</option>
+            {lookbooks.map((l) => (
+              <option key={l.id} value={l.id}>{l.title}</option>
+            ))}
+          </select>
+          {current && (
+            <button
+              type="button"
+              onClick={() => void handleDuplicate()}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D6CEBE] bg-[#FAF8F4] text-[#302923] hover:bg-[#EAE4D8] button-sm btn-press"
+            >
+              <Copy size={16} />
+              <span>Duplicate</span>
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={exporting}
+            onClick={() => void handleExportPdf()}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D6CEBE] bg-[#FAF8F4] text-[#302923] hover:bg-[#EAE4D8] button-sm btn-press"
+          >
+            <DownloadSimple size={16} />
+            <span>{exporting ? 'Exporting' : 'Export PDF'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleSave()}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#302923] text-[#F3EFE7] hover:bg-[#423931] button-sm btn-press"
+          >
+            <FloppyDisk size={16} />
+            <span>Save</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Page strip */}
+      <div className="flex flex-wrap items-center gap-2">
+        {pages.map((p, idx) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => setPageIdx(idx)}
+            className={`px-3 py-2 rounded-lg border caption-4 whitespace-nowrap btn-press ${
+              idx === pageIdx
+                ? 'border-[#302923] bg-[#302923] text-[#F3EFE7]'
+                : 'border-[#D6CEBE] bg-[#FAF8F4] text-[#302923] hover:bg-[#EAE4D8]'
+            }`}
+          >
+            Page {idx + 1}: {p.layout}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={addPage}
+          className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-[#B8AE9B] bg-[#EAE4D8] text-[#302923] caption-4 btn-press"
+        >
+          <Plus size={14} />
+          <span>Add page</span>
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        {/* Controls */}
+        <aside className="xl:col-span-4 rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] p-5 space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block col-span-2">
+              <span className="caption-4 text-[#5A4F46] block mb-1">Lookbook title</span>
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+              />
+            </label>
+            <label className="block">
+              <span className="caption-4 text-[#5A4F46] block mb-1">Subtitle</span>
+              <input
+                type="text"
+                value={subtitle}
+                onChange={(e) => setSubtitle(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] caption-2 text-[#302923]"
+              />
+            </label>
+            <label className="block">
+              <span className="caption-4 text-[#5A4F46] block mb-1">Season</span>
+              <select
+                value={season}
+                onChange={(e) => setSeason(e.target.value as Season)}
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] caption-2 text-[#302923]"
+              >
+                {SEASONS.map((s) => (
