@@ -436,3 +436,113 @@ export const OutfitComposerView: React.FC<{
             <span className="caption-5 text-[#6C6055]">
               {savingState === 'saving' ? 'Saving changes' : 'Saved locally'}
             </span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleUndo}
+            disabled={historyIndex <= 0}
+            aria-label="Undo"
+            className="w-9 h-9 rounded-lg border border-[#D6CEBE] bg-[#FAF8F4] text-[#302923] disabled:opacity-40 flex items-center justify-center btn-press"
+          >
+            <ArrowCounterClockwise size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={handleRedo}
+            disabled={historyIndex >= history.length - 1}
+            aria-label="Redo"
+            className="w-9 h-9 rounded-lg border border-[#D6CEBE] bg-[#FAF8F4] text-[#302923] disabled:opacity-40 flex items-center justify-center btn-press"
+          >
+            <ArrowClockwise size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.1).toFixed(1))))}
+            aria-label="Zoom out"
+            className="w-9 h-9 rounded-lg border border-[#D6CEBE] bg-[#FAF8F4] text-[#302923] flex items-center justify-center btn-press"
+          >
+            <Minus size={16} />
+          </button>
+          <span className="caption-4 text-[#5A4F46] tabular w-11 text-center">
+            {Math.round(zoom * 100)}%
+          </span>
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.min(1.4, Number((z + 0.1).toFixed(1))))}
+            aria-label="Zoom in"
+            className="w-9 h-9 rounded-lg border border-[#D6CEBE] bg-[#FAF8F4] text-[#302923] flex items-center justify-center btn-press"
+          >
+            <Plus size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowGrid((g) => !g)}
+            aria-label="Toggle canvas grid"
+            className={`w-9 h-9 rounded-lg border flex items-center justify-center btn-press ${
+              showGrid
+                ? 'border-[#302923] bg-[#EAE4D8] text-[#302923]'
+                : 'border-[#D6CEBE] bg-[#FAF8F4] text-[#5A4F46]'
+            }`}
+          >
+            <GridFour size={16} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setPreviewMode((p) => !p)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D6CEBE] bg-[#FAF8F4] text-[#302923] hover:bg-[#EAE4D8] button-sm whitespace-nowrap btn-press"
+          >
+            {previewMode ? <EyeSlash size={16} /> : <Eye size={16} />}
+            <span>{previewMode ? 'Edit canvas' : 'Preview'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void exportOutfitPng(exportSnapshot())}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D6CEBE] bg-[#FAF8F4] text-[#302923] hover:bg-[#EAE4D8] button-sm whitespace-nowrap btn-press"
+          >
+            <DownloadSimple size={16} />
+            <span>PNG</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void exportOutfitPdf(exportSnapshot())}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D6CEBE] bg-[#FAF8F4] text-[#302923] hover:bg-[#EAE4D8] button-sm whitespace-nowrap btn-press"
+          >
+            <span>PDF</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void saveOutfit(false)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#302923] text-[#F3EFE7] hover:bg-[#423931] button-sm whitespace-nowrap btn-press"
+          >
+            <FloppyDisk size={16} />
+            <span>Save</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Main workspace grid */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        {/* Left Tray: Wardrobe / Templates / Shapes */}
+        {!previewMode && (
+          <aside className="xl:col-span-3 rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] p-4 space-y-4">
+            <div className="flex items-center gap-1 p-1 bg-[#EAE4D8] rounded-xl">
+              {(
+                [
+                  { id: 'wardrobe', label: 'Wardrobe' },
+                  { id: 'library', label: 'Pieces' },
+                  { id: 'templates', label: 'Templates' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setLibrarySource(tab.id)}
+                  className={`flex-1 py-1.5 rounded-lg button-xsm whitespace-nowrap btn-press ${
+                    librarySource === tab.id
+                      ? 'bg-[#FAF8F4] text-[#302923]'
+                      : 'text-[#5A4F46] hover:text-[#302923]'
+                  }`}
+                >
