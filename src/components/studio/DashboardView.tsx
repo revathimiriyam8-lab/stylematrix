@@ -167,3 +167,88 @@ export const DashboardView: React.FC<{
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {recentOutfits.map((outfit) => (
+                  <button
+                    key={outfit.id}
+                    type="button"
+                    onClick={() => onEditOutfit(outfit)}
+                    className="group p-3 rounded-2xl bg-[#FAF8F4] border border-[#D6CEBE] hover:border-[#8F545E] text-left transition-colors duration-300 flex flex-col"
+                  >
+                    <div
+                      style={{ backgroundColor: outfit.canvasBg || '#F3EFE7' }}
+                      className="relative w-full aspect-[6/5] rounded-xl overflow-hidden border border-[#E2DACB] mb-3"
+                    >
+                      {outfit.items.slice(0, 6).map((layer) => (
+                        <div
+                          key={layer.id}
+                          style={{
+                            position: 'absolute',
+                            left: `${(layer.x / 640) * 100}%`,
+                            top: `${(layer.y / 520) * 100}%`,
+                            width: `${(layer.width / 640) * 100}%`,
+                            height: `${(layer.height / 520) * 100}%`,
+                            transform: `rotate(${layer.rotation || 0}deg)`,
+                            zIndex: layer.zIndex,
+                          }}
+                        >
+                          <GarmentArtwork
+                            svgKey={layer.svgKey}
+                            imageUrl={layer.imageUrl}
+                            colorHex={layer.colorHex}
+                            alt={layer.name}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="px-1 flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="title-3 text-[#302923] truncate group-hover:text-[#8F545E] transition-colors">
+                          {outfit.title}
+                        </p>
+                        <p className="caption-5 text-[#6C6055] mt-0.5">
+                          {outfit.season} · {outfit.occasion} · {outfit.items.length} pieces
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0 pt-1">
+                        {outfit.paletteColors.slice(0, 3).map((hex, idx) => (
+                          <span
+                            key={`${outfit.id}-${idx}`}
+                            style={{ backgroundColor: hex }}
+                            className="w-3.5 h-3.5 rounded-sm border border-[#C9BFAE]"
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Right column: Calendar & Projects */}
+          <aside className="lg:col-span-4 space-y-6">
+            <section className="p-6 rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4]">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="title-2 text-[#302923]">Upcoming schedule</h2>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('calendar')}
+                  className="caption-4 text-[#5A4F46] hover:text-[#302923]"
+                >
+                  Calendar
+                </button>
+              </div>
+              {upcoming.length === 0 ? (
+                <p className="body-6 text-[#6C6055]">
+                  No looks scheduled yet. Assign an outfit to a date inside Outfit Calendar.
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {upcoming.map((entry, idx) => {
+                    const outfit = studio.outfits.find((o) => o.id === entry.outfitId);
+                    return (
+                      <div key={entry.id}>
+                        {idx > 0 && <div className="h-px bg-[#E2DACB] mb-4" />}
+                        <p className="caption-4 text-[#8F545E] tabular">{entry.date}</p>
+                        <p className="title-4 text-[#302923] mt-0.5">
+                          {outfit?.title || 'Removed outfit'}
