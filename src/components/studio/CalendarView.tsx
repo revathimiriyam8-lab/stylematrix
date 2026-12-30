@@ -196,3 +196,102 @@ export const CalendarView: React.FC<{
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+              />
+            </label>
+            <label className="block">
+              <span className="caption-4 text-[#5A4F46] block mb-1">Outfit</span>
+              <select
+                value={outfitId}
+                onChange={(e) => setOutfitId(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+              >
+                {outfits.length === 0 ? (
+                  <option value="">No outfits saved yet</option>
+                ) : (
+                  outfits.map((o) => (
+                    <option key={o.id} value={o.id}>{o.title}</option>
+                  ))
+                )}
+              </select>
+            </label>
+            <label className="block">
+              <span className="caption-4 text-[#5A4F46] block mb-1">Occasion</span>
+              <input
+                type="text"
+                value={occasion}
+                onChange={(e) => setOccasion(e.target.value)}
+                placeholder="Showroom review"
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+              />
+            </label>
+            <label className="block">
+              <span className="caption-4 text-[#5A4F46] block mb-1">Location</span>
+              <input
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="Optional venue"
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+              />
+            </label>
+            <button
+              type="submit"
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#302923] text-[#F3EFE7] hover:bg-[#423931] button-sm btn-press"
+            >
+              <Plus size={16} />
+              <span>Assign look</span>
+            </button>
+          </form>
+
+          <section className="rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] p-5 space-y-3">
+            <h2 className="title-2 text-[#302923]">Planned dates</h2>
+            {sortedEntries.length === 0 ? (
+              <p className="body-6 text-[#6C6055]">No looks assigned yet.</p>
+            ) : (
+              <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+                {sortedEntries.map((entry, idx) => {
+                  const out = outfits.find((o) => o.id === entry.outfitId);
+                  return (
+                    <div key={entry.id}>
+                      {idx > 0 && <div className="h-px bg-[#E2DACB] mb-3" />}
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="caption-4 text-[#8F545E] tabular">{entry.date} · {entry.status}</p>
+                          <p className="title-4 text-[#302923] truncate">{out?.title || 'Deleted look'}</p>
+                          <p className="caption-5 text-[#6C6055] truncate">{entry.occasion}</p>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => void toggleStatus(entry)}
+                            aria-label={entry.status === 'worn' ? 'Mark as planned' : 'Mark as worn'}
+                            className={`w-8 h-8 rounded-lg border flex items-center justify-center ${
+                              entry.status === 'worn'
+                                ? 'border-[#46614A] bg-[#E4ECE5] text-[#46614A]'
+                                : 'border-[#D6CEBE] bg-[#F3EFE7] text-[#5A4F46]'
+                            }`}
+                          >
+                            <Check size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void removeEntry(entry.id)}
+                            aria-label="Delete calendar entry"
+                            className="w-8 h-8 rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] text-[#9B3B3B] flex items-center justify-center"
+                          >
+                            <Trash size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+};
