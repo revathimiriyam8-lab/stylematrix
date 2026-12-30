@@ -58,3 +58,64 @@ export const TaglineReveal: React.FC<{
 
   useEffect(() => {
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setActiveCount(totalWords);
+      return;
+    }
+
+    let rafId = 0;
+    const update = () => {
+      const el = containerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const start = vh * 0.88;
+      const end = vh * 0.34;
+      const rawProgress = (start - rect.top) / Math.max(1, start - end);
+      const progress = Math.max(0, Math.min(1, rawProgress));
+      setActiveCount(Math.round(progress * totalWords));
+    };
+
+    const onScroll = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [totalWords]);
+
+  let runningIndex = 0;
+
+  return (
+    <div ref={containerRef} className={className}>
+      <h2 className="heading-2 max-w-[680px] text-[#302923]">
+        {lines.map((line, lIdx) => (
+          <span key={lIdx} className="block">
+            {line.split(' ').map((word, wIdx) => {
+              const current = runningIndex++;
+              const isActive = current < activeCount;
+              return (
+                <span
+                  key={`${lIdx}-${wIdx}`}
+                  style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
+                  className={`tagline-word inline-block mr-[0.26em] transition-opacity duration-500 ${
+                    isActive ? 'opacity-100' : 'opacity-30'
+                  }`}
+                >
+                  {word}
+                </span>
+              );
+            })}
+          </span>
+        ))}
+      </h2>
+    </div>
+  );
+};
