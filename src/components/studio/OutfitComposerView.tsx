@@ -985,3 +985,113 @@ export const OutfitComposerView: React.FC<{
                       {OCCASIONS.map((o) => (
                         <option key={o} value={o}>{o}</option>
                       ))}
+                    </select>
+                  </label>
+                </div>
+
+                <div>
+                  <p className="caption-5 text-[#6C6055] mb-2">Canvas backdrop</p>
+                  <div className="grid grid-cols-6 gap-1.5">
+                    {STUDIO_CANVAS_BACKGROUNDS.map((bg) => (
+                      <button
+                        key={bg.hex}
+                        type="button"
+                        title={bg.label}
+                        aria-label={bg.label}
+                        onClick={() => {
+                          setCanvasBg(bg.hex);
+                          setDirty(true);
+                        }}
+                        style={{ backgroundColor: bg.hex }}
+                        className={`h-7 rounded-md border ${
+                          canvasBg === bg.hex
+                            ? 'border-[#8F545E] ring-1 ring-[#8F545E]'
+                            : 'border-[#C9BFAE]'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <label className="block">
+                  <span className="caption-5 text-[#6C6055] block mb-1">Styling notes</span>
+                  <textarea
+                    rows={3}
+                    value={notes}
+                    onChange={(e) => {
+                      setNotes(e.target.value);
+                      setDirty(true);
+                    }}
+                    placeholder="Fabric texture, silhouette proportion, or event notes"
+                    className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] caption-2 text-[#302923]"
+                  />
+                </label>
+
+                {currentOutfit && (
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => void handleDuplicate()}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] caption-4 text-[#302923] hover:bg-[#EAE4D8]"
+                    >
+                      <Copy size={14} />
+                      <span>Duplicate</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteOutfit()}
+                      className="py-2 px-3 rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] caption-4 text-[#9B3B3B] hover:bg-[#F4E6E6]"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                )}
+
+                <div className="h-px bg-[#E2DACB]" />
+              </div>
+            )}
+
+            {/* Layer stack */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <p className="title-4 text-[#302923]">Layers</p>
+                <span className="caption-5 text-[#6C6055] tabular">{layers.length}</span>
+              </div>
+              {layers.length === 0 ? (
+                <p className="caption-5 text-[#6C6055]">No garments placed yet.</p>
+              ) : (
+                <div className="space-y-1.5 max-h-[210px] overflow-y-auto">
+                  {[...layers]
+                    .sort((a, b) => b.zIndex - a.zIndex)
+                    .map((layer) => (
+                      <button
+                        key={layer.id}
+                        type="button"
+                        onClick={() => setSelectedId(layer.id)}
+                        className={`w-full px-2.5 py-2 rounded-lg border text-left flex items-center justify-between gap-2 transition-colors ${
+                          selectedId === layer.id
+                            ? 'border-[#8F545E] bg-[#EFE3E5] text-[#302923]'
+                            : 'border-[#E2DACB] bg-[#F3EFE7] text-[#302923] hover:bg-[#EAE4D8]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span
+                            style={{ backgroundColor: layer.colorHex }}
+                            className="w-3 h-3 rounded-sm border border-[#B8AE9B] shrink-0"
+                          />
+                          <span className="caption-4 truncate">{layer.name}</span>
+                        </span>
+                        <span className="caption-5 text-[#6C6055] tabular shrink-0">
+                          Z{layer.zIndex}
+                        </span>
+                      </button>
+                    ))}
+                </div>
+              )}
+            </div>
+          </aside>
+        )}
+      </div>
+    </div>
+  );
+};
