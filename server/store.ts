@@ -214,3 +214,75 @@ function filePathFor(name: CollectionName): string {
 
 export function readCollection<K extends CollectionName>(name: K): CollectionMap[K] {
   ensureStorageDirs();
+  const target = filePathFor(name);
+  if (!fs.existsSync(target)) {
+    fs.writeFileSync(target, '[]', 'utf8');
+    return [] as unknown as CollectionMap[K];
+  }
+  try {
+    const raw = fs.readFileSync(target, 'utf8');
+    const parsed = JSON.parse(raw);
+    return (Array.isArray(parsed) ? parsed : []) as CollectionMap[K];
+  } catch {
+    return [] as unknown as CollectionMap[K];
+  }
+}
+
+export function writeCollection<K extends CollectionName>(name: K, data: CollectionMap[K]): void {
+  ensureStorageDirs();
+  const target = filePathFor(name);
+  const tempPath = `${target}.${crypto.randomUUID()}.tmp`;
+
+  if (fs.existsSync(target)) {
+    const backupPath = path.resolve(BACKUP_DIR, `${name}.bak.json`);
+    try {
+      fs.copyFileSync(target, backupPath);
+    } catch {
+      // Non-fatal backup failure should not corrupt primary write.
+    }
+  }
+
+  fs.writeFileSync(tempPath, JSON.stringify(data, null, 2), 'utf8');
+  fs.renameSync(tempPath, target);
+}
+
+export function createId(prefix: string): string {
+  return `${prefix}_${crypto.randomBytes(6).toString('hex')}`;
+}
+
+export function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+export function verifyPassword(password: string, storedHash: string): boolean {
+  const parts = storedHash.split(':');
+  if (parts.length !== 2) return false;
+  const [salt, keyHex] = parts;
+  if (!salt || !keyHex) return false;
+  try {
+    const derived = crypto.scryptSync(password, salt, 64);
+    const keyBuf = Buffer.from(keyHex, 'hex');
+    if (derived.length !== keyBuf.length) return false;
+    return crypto.timingSafeEqual(derived, keyBuf);
+  } catch {
+    return false;
+  }
+}
+
+export function hashSessionToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+export function sanitizeUser(user: StoredUser) {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    studioTitle: user.studioTitle,
+    bio: user.bio,
+    createdAt: user.createdAt,
+    updatedAt: user.updatedAt,
+  };
+}
