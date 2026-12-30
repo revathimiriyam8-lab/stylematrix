@@ -656,3 +656,112 @@ export const OutfitComposerView: React.FC<{
                           colorHex: def.defaultHex,
                           svgKey: def.svgKey,
                           width: def.defaultWidth,
+                          height: def.defaultHeight,
+                        })
+                      }
+                      className="p-2 rounded-xl border border-[#E2DACB] bg-[#F3EFE7] hover:border-[#8F545E] text-left transition-colors cursor-grab active:cursor-grabbing"
+                    >
+                      <div className="h-20 mb-1.5 flex items-center justify-center">
+                        <GarmentArtwork
+                          svgKey={def.svgKey}
+                          colorHex={def.defaultHex}
+                          alt={def.label}
+                        />
+                      </div>
+                      <p className="caption-4 text-[#302923] truncate">{def.label}</p>
+                      <p className="caption-5 text-[#6C6055] truncate">{def.category}</p>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {librarySource === 'templates' && (
+                <div className="space-y-2.5">
+                  {FASHION_TEMPLATES.map((tpl) => (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      onClick={() => {
+                        setTitle(tpl.name);
+                        setSeason(tpl.season);
+                        setOccasion(tpl.occasion);
+                        setCanvasBg(tpl.canvasBg);
+                        commitLayers(instantiateTemplate(tpl));
+                        onToast(`Applied ${tpl.name} template`);
+                      }}
+                      className="w-full p-3 rounded-xl border border-[#E2DACB] bg-[#F3EFE7] hover:border-[#8F545E] text-left transition-colors"
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <p className="title-4 text-[#302923]">{tpl.name}</p>
+                        <div className="flex gap-1">
+                          {tpl.palette.slice(0, 3).map((hex) => (
+                            <span
+                              key={hex}
+                              style={{ backgroundColor: hex }}
+                              className="w-3 h-3 rounded-sm border border-[#C9BFAE]"
+                            />
+                          ))}
+                        </div>
+                      </div>
+                      <p className="caption-5 text-[#6C6055] mb-1">{tpl.style} · {tpl.season}</p>
+                      <p className="caption-5 text-[#5A4F46]">{tpl.description}</p>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </aside>
+        )}
+
+        {/* Center Canvas */}
+        <section
+          className={`${
+            previewMode ? 'xl:col-span-12' : 'xl:col-span-6'
+          } flex flex-col items-center`}
+        >
+          <div className="w-full overflow-x-auto pb-2 flex justify-center">
+            <div
+              ref={canvasRef}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={handleCanvasDrop}
+              onClick={() => setSelectedId(null)}
+              style={{
+                width: `${CANVAS_W * zoom}px`,
+                height: `${CANVAS_H * zoom}px`,
+                backgroundColor: canvasBg,
+              }}
+              className="relative rounded-2xl border border-[#D6CEBE] overflow-hidden shrink-0 select-none"
+            >
+              {/* Optional subtle studio guide grid */}
+              {showGrid && !previewMode && (
+                <div
+                  className="absolute inset-0 pointer-events-none opacity-45"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(to right, rgba(48,41,35,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(48,41,35,0.08) 1px, transparent 1px)',
+                    backgroundSize: `${40 * zoom}px ${40 * zoom}px`,
+                  }}
+                />
+              )}
+
+              {layers.length === 0 && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center pointer-events-none">
+                  <p className="heading-6 text-[#302923] mb-2">Drag garments onto this board</p>
+                  <p className="body-6 text-[#6C6055] max-w-[300px]">
+                    Click or drag items from your wardrobe, resize corners, rotate layers, and save reusable looks.
+                  </p>
+                </div>
+              )}
+
+              {[...layers]
+                .sort((a, b) => a.zIndex - b.zIndex)
+                .map((layer) => {
+                  const isSelected = !previewMode && layer.id === selectedId;
+                  return (
+                    <div
+                      key={layer.id}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (!previewMode) setSelectedId(layer.id);
+                      }}
+                      onPointerDown={(e) => {
