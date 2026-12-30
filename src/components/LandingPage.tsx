@@ -297,3 +297,102 @@ export const LandingPage: React.FC<{
 
         {/* FEATURE MODULES SHOWCASE */}
         <section id="studio" className="py-20 sm:py-24 px-6">
+          <div className="max-w-[1240px] mx-auto">
+            <RevealBlock className="max-w-[680px] mb-12">
+              <h2 className="heading-3 text-[#302923] mb-4">
+                Twelve styling tools inside one quiet workspace
+              </h2>
+              <p className="body-3 text-[#5A4F46]">
+                Every module connects to your local wardrobe so a single uploaded garment moves smoothly from outfit composer to moodboard, lookbook spread, and calendar schedule.
+              </p>
+            </RevealBlock>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {MODULES_SHOWCASE.map((mod, idx) => {
+                const Icon = mod.icon;
+                return (
+                  <RevealBlock key={mod.title} delayMs={idx * 60}>
+                    <article className="h-full p-6 rounded-2xl bg-[#FAF8F4] border border-[#D6CEBE] flex flex-col">
+                      <div className="w-10 h-10 rounded-lg bg-[#EAE4D8] text-[#302923] flex items-center justify-center mb-5 shrink-0">
+                        <Icon size={20} weight="regular" />
+                      </div>
+                      <h3 className="title-2 text-[#302923] mb-1">{mod.title}</h3>
+                      <p className="caption-5 text-[#6C6055] mb-3">{mod.meta}</p>
+                      <p className="body-6 text-[#5A4F46]">{mod.body}</p>
+                    </article>
+                  </RevealBlock>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* MANDATORY TAGLINE REVEAL SECTION */}
+        <section className="py-20 sm:py-24 px-6 bg-[#EAE4D8]">
+          <div className="max-w-[1240px] mx-auto">
+            <TaglineReveal
+              lines={[
+                'Your wardrobe deserves a calm table',
+                'Compose intentional looks without noise',
+                'Keep every seasonal edit in one place',
+              ]}
+            />
+          </div>
+        </section>
+
+        {/* EDITORIAL PREVIEW GRID */}
+        <section id="editorial" className="py-20 sm:py-24 px-6">
+          <div className="max-w-[1240px] mx-auto">
+            <RevealBlock className="max-w-[680px] mb-12">
+              <h2 className="heading-3 text-[#302923] mb-4">
+                Designed like a fashion monograph, built for daily work
+              </h2>
+              <p className="body-3 text-[#5A4F46]">
+                Warm ivory paper surfaces, deep espresso anchors, dusty rose highlights, and muted olive accents keep garments legible while you evaluate color and proportion.
+              </p>
+            </RevealBlock>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              <RevealBlock className="lg:col-span-5 flex flex-col gap-6">
+                <div className="rounded-2xl overflow-hidden border border-[#D6CEBE] bg-[#EAE4D8] aspect-[3/4]">
+                  <img
+                    src="/src/assets/images/lookbook_editorial_spread_1798433173850.jpg"
+                    alt="Minimalist fashion lookbook study with a tailored warm ivory trench coat over espresso trousers"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="p-6 rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4]">
+                  <p className="caption-4 text-[#6C6055] mb-1">Lookbook Creator</p>
+                  <p className="title-2 text-[#302923] mb-2">Multi page editorial spreads</p>
+                  <p className="body-6 text-[#5A4F46]">
+                    Pair saved outfits with cover titles, palette swatches, and styling notes before exporting clean landscape PDF editions.
+                  </p>
+                </div>
+              </RevealBlock>
+
+              <RevealBlock delayMs={100} className="lg:col-span-7 flex flex-col gap-6">
+                <div className="rounded-2xl overflow-hidden border border-[#D6CEBE] bg-[#EAE4D8] aspect-[4/3]">
+                  <img
+                    src="/src/assets/images/editorial_moodboard_table_1798433170580.jpg"
+                    alt="Stylist moodboard desk showing fabric swatches in ivory, espresso, dusty rose, and olive beside brass shears"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 flex-1">
+                  <div className="p-6 rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] flex flex-col justify-between">
+                    <div>
+                      <p className="caption-4 text-[#6C6055] mb-1">Core palette</p>
+                      <p className="title-2 text-[#302923] mb-3">Grounded editorial tones</p>
+                    </div>
+                    <div className="grid grid-cols-4 gap-2">
+                      {[
+                        { name: 'Ivory', hex: '#F3EFE7' },
+                        { name: 'Espresso', hex: '#302923' },
+                        { name: 'Rose', hex: '#B87983' },
+                        { name: 'Olive', hex: '#92927A' },
+                      ].map((sw) => (
+                        <div key={sw.hex} className="text-left">
+                          <div
+                            style={{ backgroundColor: sw.hex }}
