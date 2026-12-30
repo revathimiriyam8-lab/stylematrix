@@ -197,3 +197,103 @@ export const LandingPage: React.FC<{
                 transitionDelay: mobileMenuOpen ? `${Math.min(idx * 60, 240)}ms` : '0ms',
                 transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
               }}
+              className={`menu-link-item heading-3 text-[#302923] transition-[opacity,transform] duration-500 ${
+                mobileMenuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+              }`}
+            >
+              {item.label}
+            </a>
+          ))}
+          <div className="h-px bg-[#D6CEBE] my-2" />
+          <div
+            style={{
+              transitionDelay: mobileMenuOpen ? '300ms' : '0ms',
+              transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+            className={`menu-link-item flex flex-col gap-3 transition-[opacity,transform] duration-500 ${
+              mobileMenuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenAuth('register');
+              }}
+              className="w-full py-3 px-4 rounded-lg bg-[#302923] text-[#F3EFE7] button-md btn-press"
+            >
+              Create free studio
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenAuth('login');
+              }}
+              className="w-full py-3 px-4 rounded-lg border border-[#B8AE9B] bg-[#FAF8F4] text-[#302923] button-md btn-press"
+            >
+              Sign in
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <main id="main-content">
+        {/* HERO SECTION */}
+        <section id="top" className="pt-28 pb-16 sm:pt-36 sm:pb-24 px-6">
+          <div className="max-w-[1240px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+            <div className="lg:col-span-6 flex flex-col justify-center">
+              <h1 className="heading-1 hero-text-gradient max-w-[680px] mb-6">
+                <span className="block">Build looks</span>
+                <span className="block">Define style</span>
+              </h1>
+              <p className="body-3 text-[#5A4F46] max-w-[680px] mb-8">
+                A calm digital fashion styling studio for arranging outfits, organizing personal wardrobes, matching color palettes, and publishing editorial lookbooks without shopping noise.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-4 mb-8">
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('register')}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#302923] text-[#F3EFE7] hover:bg-[#423931] button-md whitespace-nowrap btn-press"
+                >
+                  <span>Create free studio</span>
+                  <ArrowRight size={18} weight="regular" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('login')}
+                  className="title-4 text-[#302923] underline underline-offset-4 hover:text-[#8F545E] transition-colors duration-300 whitespace-nowrap py-2"
+                >
+                  Sign in to existing studio
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 caption-4 text-[#6C6055]">
+                <span>Local JSON archive</span>
+                <span aria-hidden="true">·</span>
+                <span>Zero external APIs</span>
+                <span aria-hidden="true">·</span>
+                <span>PNG and PDF exports</span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 flex">
+              <div className="w-full rounded-2xl overflow-hidden border border-[#D6CEBE] bg-[#EAE4D8] aspect-[4/3] lg:aspect-auto lg:h-full">
+                <img
+                  src="/src/assets/images/hero_atelier_flatlay_1798433171592.jpg"
+                  alt="Overhead editorial flatlay with an espresso wool blazer, dusty rose silk scarf, ivory pleated trousers, and leather loafers"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div className="max-w-[1240px] mx-auto px-6">
+          <div className="h-px bg-[#D6CEBE]" />
+        </div>
+
+        {/* FEATURE MODULES SHOWCASE */}
+        <section id="studio" className="py-20 sm:py-24 px-6">
