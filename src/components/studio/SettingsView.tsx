@@ -152,3 +152,80 @@ export const SettingsView: React.FC<{
             <input
               type="checkbox"
               checked={showGrid}
+              onChange={(e) => setShowGrid(e.target.checked)}
+              className="w-5 h-5 accent-[#302923]"
+            />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label className="block">
+            <span className="title-4 text-[#302923] block mb-1.5">Default season</span>
+            <select
+              value={defaultSeason}
+              onChange={(e) => setDefaultSeason(e.target.value as Season)}
+              className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+            >
+              {SEASONS.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          </label>
+          <div>
+            <span className="title-4 text-[#302923] block mb-2">Default canvas surface</span>
+            <div className="flex gap-2">
+              {STUDIO_CANVAS_BACKGROUNDS.map((bg) => (
+                <button
+                  key={bg.hex}
+                  type="button"
+                  title={bg.label}
+                  onClick={() => setDefaultCanvasBg(bg.hex)}
+                  style={{ backgroundColor: bg.hex }}
+                  className={`w-8 h-8 rounded-lg border ${
+                    defaultCanvasBg === bg.hex
+                      ? 'border-[#8F545E] ring-2 ring-[#8F545E]/40'
+                      : 'border-[#C9BFAE]'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          className="px-4 py-2 rounded-lg bg-[#302923] text-[#F3EFE7] hover:bg-[#423931] button-sm btn-press"
+        >
+          Save preferences
+        </button>
+      </form>
+
+      <section className="rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="title-2 text-[#302923]">Archive and session</h2>
+          <p className="caption-5 text-[#6C6055] mt-1">
+            Download a JSON backup of your studio or sign out from this browser session.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => void onDownloadBackup()}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#B8AE9B] bg-[#F3EFE7] text-[#302923] hover:bg-[#EAE4D8] button-sm btn-press"
+          >
+            <Database size={16} />
+            <span>Export JSON</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void onLogout()}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#9B3B3B] bg-[#F4E6E6] text-[#7D2B2B] button-sm btn-press"
+          >
+            <SignOut size={16} />
+            <span>Sign out</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+};
