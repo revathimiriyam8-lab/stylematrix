@@ -322,3 +322,111 @@ export const MoodboardView: React.FC<{
               <Palette size={16} />
               <span>Pin color swatch</span>
             </div>
+            <div className="flex flex-wrap gap-1.5">
+              {CURATED_COLORS.slice(0, 8).map((c) => (
+                <button
+                  key={c.hex}
+                  type="button"
+                  onClick={() => {
+                    setSwatchHex(c.hex);
+                    setSwatchLabel(c.name);
+                  }}
+                  style={{ backgroundColor: c.hex }}
+                  title={c.name}
+                  className={`w-7 h-7 rounded-md border ${
+                    swatchHex === c.hex ? 'border-[#8F545E] ring-1 ring-[#8F545E]' : 'border-[#C9BFAE]'
+                  }`}
+                />
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={swatchLabel}
+                onChange={(e) => setSwatchLabel(e.target.value)}
+                aria-label="Swatch label"
+                className="flex-1 px-2.5 py-1.5 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] caption-2 text-[#302923]"
+              />
+              <button
+                type="button"
+                onClick={addSwatch}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#302923] text-[#F3EFE7] caption-4 btn-press"
+              >
+                <Plus size={14} />
+                <span>Add</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Add note */}
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2 title-4 text-[#302923]">
+              <NotePencil size={16} />
+              <span>Pin direction note</span>
+            </div>
+            <textarea
+              rows={2}
+              value={noteInput}
+              onChange={(e) => setNoteInput(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] caption-2 text-[#302923]"
+            />
+            <button
+              type="button"
+              onClick={addNote}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#B8AE9B] bg-[#F3EFE7] text-[#302923] hover:bg-[#EAE4D8] caption-4 btn-press"
+            >
+              <Plus size={14} />
+              <span>Add note card</span>
+            </button>
+          </div>
+
+          {/* Add garment */}
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2 title-4 text-[#302923]">
+              <Dress size={16} />
+              <span>Add garment reference</span>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5">
+              {garmentChoices.map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => addGarment(g)}
+                  title={g.label}
+                  className="p-1.5 h-16 rounded-lg border border-[#E2DACB] bg-[#F3EFE7] hover:border-[#8F545E]"
+                >
+                  <GarmentArtwork
+                    svgKey={g.svgKey}
+                    imageUrl={g.imageUrl}
+                    colorHex={g.colorHex}
+                    alt={g.label}
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="caption-5 text-[#6C6055] mb-2">Board backdrop</p>
+            <div className="flex gap-2">
+              {STUDIO_CANVAS_BACKGROUNDS.map((bg) => (
+                <button
+                  key={bg.hex}
+                  type="button"
+                  title={bg.label}
+                  onClick={() => setCanvasBg(bg.hex)}
+                  style={{ backgroundColor: bg.hex }}
+                  className={`w-7 h-7 rounded-md border ${
+                    canvasBg === bg.hex ? 'border-[#8F545E] ring-1 ring-[#8F545E]' : 'border-[#C9BFAE]'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
+          {current && (
+            <button
+              type="button"
+              onClick={() => void handleDeleteBoard()}
+              className="inline-flex items-center gap-1.5 caption-4 text-[#9B3B3B] hover:underline"
+            >
