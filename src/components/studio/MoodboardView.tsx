@@ -430,3 +430,111 @@ export const MoodboardView: React.FC<{
               onClick={() => void handleDeleteBoard()}
               className="inline-flex items-center gap-1.5 caption-4 text-[#9B3B3B] hover:underline"
             >
+              <Trash size={14} />
+              <span>Delete this board</span>
+            </button>
+          )}
+        </aside>
+
+        {/* Board canvas */}
+        <section className="xl:col-span-8 flex flex-col items-center">
+          <div className="w-full overflow-x-auto pb-2 flex justify-center">
+            <div
+              onClick={() => setSelectedId(null)}
+              style={{ width: `${BOARD_W}px`, height: `${BOARD_H}px`, backgroundColor: canvasBg }}
+              className="relative rounded-2xl border border-[#D6CEBE] overflow-hidden shrink-0 select-none"
+            >
+              {elements.length === 0 && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center pointer-events-none">
+                  <p className="heading-6 text-[#302923] mb-1">Pin inspiration onto this board</p>
+                  <p className="body-6 text-[#6C6055] max-w-[320px]">
+                    Add fabric swatches, garment silhouettes, and written notes, then drag items to compose your seasonal direction.
+                  </p>
+                </div>
+              )}
+
+              {elements.map((el) => {
+                const isSelected = el.id === selectedId;
+                return (
+                  <div
+                    key={el.id}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedId(el.id);
+                    }}
+                    onPointerDown={(e) => {
+                      e.stopPropagation();
+                      setSelectedId(el.id);
+                      dragRef.current = {
+                        id: el.id,
+                        startX: e.clientX,
+                        startY: e.clientY,
+                        origX: el.x,
+                        origY: el.y,
+                      };
+                    }}
+                    style={{
+                      position: 'absolute',
+                      left: `${el.x}px`,
+                      top: `${el.y}px`,
+                      width: `${el.width}px`,
+                      height: `${el.height}px`,
+                      transform: `rotate(${el.rotation || 0}deg)`,
+                      zIndex: el.zIndex,
+                      touchAction: 'none',
+                    }}
+                    className={`cursor-move ${
+                      isSelected ? 'ring-2 ring-[#8F545E] rounded-lg' : ''
+                    }`}
+                  >
+                    {el.kind === 'swatch' && (
+                      <div className="w-full h-full rounded-lg overflow-hidden border border-[#C9BFAE] bg-[#FFFFFF] flex flex-col">
+                        <div style={{ backgroundColor: el.colorHex }} className="flex-1" />
+                        <div className="px-2 py-1.5 caption-5 text-[#302923] truncate">
+                          {el.label}
+                        </div>
+                      </div>
+                    )}
+
+                    {el.kind === 'note' && (
+                      <div className="w-full h-full rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] p-3 overflow-hidden">
+                        <p className="caption-3 text-[#302923] mb-1">{el.label}</p>
+                        <p className="caption-5 text-[#5A4F46]">{el.value}</p>
+                      </div>
+                    )}
+
+                    {el.kind === 'garment' && (
+                      <GarmentArtwork
+                        svgKey={el.svgKey}
+                        imageUrl={el.imageUrl}
+                        colorHex={el.colorHex || '#302923'}
+                        alt={el.label}
+                      />
+                    )}
+
+                    {isSelected && (
+                      <button
+                        type="button"
+                        aria-label={`Remove ${el.label}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeElement(el.id);
+                        }}
+                        className="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-[#302923] text-[#F3EFE7] flex items-center justify-center"
+                      >
+                        <Trash size={12} />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          <p className="caption-5 text-[#6C6055] mt-2">
+            Select any pinned card to reveal its remove button. Export as a flat PNG sheet anytime.
+          </p>
+        </section>
+      </div>
+    </div>
+  );
+};
