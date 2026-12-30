@@ -65,3 +65,70 @@ export const TemplatesView: React.FC<{
             {st}
           </button>
         ))}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {visible.map((tpl) => (
+          <article
+            key={tpl.id}
+            className="rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] p-4 flex flex-col"
+          >
+            <div
+              style={{ backgroundColor: tpl.canvasBg }}
+              className="relative aspect-[6/5] rounded-xl border border-[#E2DACB] overflow-hidden mb-4"
+            >
+              {tpl.layers.map((layer, idx) => (
+                <div
+                  key={`${tpl.id}-${idx}`}
+                  style={{
+                    position: 'absolute',
+                    left: `${(layer.x / 640) * 100}%`,
+                    top: `${(layer.y / 520) * 100}%`,
+                    width: `${(layer.width / 640) * 100}%`,
+                    height: `${(layer.height / 520) * 100}%`,
+                    transform: `rotate(${layer.rotation || 0}deg)`,
+                    zIndex: layer.zIndex,
+                    opacity: layer.opacity,
+                  }}
+                >
+                  <GarmentArtwork
+                    svgKey={layer.svgKey}
+                    colorHex={layer.colorHex}
+                    alt={layer.name}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-start justify-between gap-2 mb-1">
+              <h2 className="title-2 text-[#302923]">{tpl.name}</h2>
+              <div className="flex gap-1 pt-1 shrink-0">
+                {tpl.palette.map((hex) => (
+                  <span
+                    key={hex}
+                    style={{ backgroundColor: hex }}
+                    className="w-3.5 h-3.5 rounded-sm border border-[#C9BFAE]"
+                  />
+                ))}
+              </div>
+            </div>
+            <p className="caption-5 text-[#6C6055] mb-2">
+              {tpl.style} · {tpl.season} · {tpl.occasion}
+            </p>
+            <p className="body-6 text-[#5A4F46] mb-5">{tpl.description}</p>
+
+            <button
+              type="button"
+              disabled={busyId === tpl.id}
+              onClick={() => void handleUseTemplate(tpl)}
+              className="mt-auto inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#302923] text-[#F3EFE7] hover:bg-[#423931] disabled:opacity-60 button-sm btn-press"
+            >
+              <span>{busyId === tpl.id ? 'Creating look' : 'Open in composer'}</span>
+              <ArrowRight size={15} />
+            </button>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+};
