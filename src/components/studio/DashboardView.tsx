@@ -252,3 +252,88 @@ export const DashboardView: React.FC<{
                         <p className="caption-4 text-[#8F545E] tabular">{entry.date}</p>
                         <p className="title-4 text-[#302923] mt-0.5">
                           {outfit?.title || 'Removed outfit'}
+                        </p>
+                        <p className="caption-5 text-[#6C6055]">
+                          {entry.occasion}
+                          {entry.location ? ` · ${entry.location}` : ''}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+
+            <section className="p-6 rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4]">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="title-2 text-[#302923]">Creative projects</h2>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('projects')}
+                  className="caption-4 text-[#5A4F46] hover:text-[#302923]"
+                >
+                  Library
+                </button>
+              </div>
+              {studio.projects.length === 0 ? (
+                <p className="body-6 text-[#6C6055]">
+                  Group seasonal outfits, boards, and lookbooks into named projects.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {studio.projects.slice(0, 3).map((proj, idx) => (
+                    <div key={proj.id}>
+                      {idx > 0 && <div className="h-px bg-[#E2DACB] mb-3" />}
+                      <p className="title-4 text-[#302923]">{proj.title}</p>
+                      <p className="caption-5 text-[#6C6055]">
+                        {proj.season} · {proj.status} · {proj.outfitIds.length} looks
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </aside>
+        </div>
+      )}
+
+      {/* Quick Workspace Links */}
+      <section className="space-y-4">
+        <div className="h-px bg-[#D6CEBE]" />
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {[
+            { id: 'composer' as StudioModule, label: 'Outfit Composer', icon: Stack },
+            { id: 'wardrobe' as StudioModule, label: 'Wardrobe', icon: Dress },
+            { id: 'moodboards' as StudioModule, label: 'Style Boards', icon: Swatches },
+            { id: 'lookbooks' as StudioModule, label: 'Lookbooks', icon: BookOpen },
+            { id: 'calendar' as StudioModule, label: 'Calendar', icon: CalendarBlank },
+            { id: 'exports' as StudioModule, label: 'Export Studio', icon: DownloadSimple },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onNavigate(item.id)}
+                className="p-4 rounded-xl bg-[#EAE4D8] hover:bg-[#E2DACB] text-[#302923] flex flex-col gap-2 text-left transition-colors duration-300"
+              >
+                <Icon size={18} weight="regular" />
+                <span className="title-4 whitespace-nowrap truncate">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        {studio.wardrobe.length > 0 && (
+          <button
+            type="button"
+            onClick={() => onNavigate('projects')}
+            className="inline-flex items-center gap-2 caption-4 text-[#5A4F46] hover:text-[#302923]"
+          >
+            <FolderSimple size={15} />
+            <span>Organize everything inside Project Library</span>
+          </button>
+        )}
+      </section>
+    </div>
+  );
+};
