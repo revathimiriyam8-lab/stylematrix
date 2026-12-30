@@ -97,3 +97,103 @@ const MODULES_SHOWCASE = [
     icon: BookOpen,
     title: 'Lookbook Creator',
     meta: 'Cover · Split · Grid spreads',
+    body: 'Compose multi page editorial collections linked directly to your saved outfits, duplicate editions, and export landscape PDF files.',
+  },
+  {
+    icon: CalendarBlank,
+    title: 'Calendar and Projects',
+    meta: 'Schedules · Seasonal edits · Backups',
+    body: 'Assign outfits to real dates and occasions, group work inside projects, apply six styling templates, and export PNG, PDF, or JSON archives.',
+  },
+];
+
+export const LandingPage: React.FC<{
+  onOpenAuth: (mode: 'login' | 'register') => void;
+}> = ({ onOpenAuth }) => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [legalModal, setLegalModal] = useState<'privacy' | 'terms' | null>(null);
+
+  const navLinks = [
+    { href: '#studio', label: 'Studio' },
+    { href: '#editorial', label: 'Editorial' },
+    { href: '#workflow', label: 'Workflow' },
+    { href: '#faq', label: 'FAQ' },
+  ];
+
+  const handleNavClick = () => setMobileMenuOpen(false);
+
+  return (
+    <div className="min-h-screen bg-[#F3EFE7] text-[#302923]">
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+
+      {/* Floating centered navigation bar */}
+      <header className="fixed top-4 inset-x-0 z-40 px-4 flex justify-center pointer-events-none">
+        <div className="pointer-events-auto flex items-center justify-between gap-8 px-5 py-2.5 rounded-2xl bg-[#FAF8F4]/88 backdrop-blur-md border border-[#D6CEBE] max-w-[920px] w-full sm:w-auto">
+          <a
+            href="#top"
+            className="heading-6 text-[#302923] whitespace-nowrap shrink-0"
+            aria-label="StyleMatrix home"
+          >
+            StyleMatrix
+          </a>
+
+          <nav className="hidden md:flex items-center gap-6" aria-label="Primary navigation">
+            {navLinks.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="title-4 text-[#5A4F46] hover:text-[#302923] transition-colors duration-300 whitespace-nowrap shrink-0 hover:underline underline-offset-4"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onOpenAuth('register')}
+              className="hidden sm:inline-flex items-center justify-center px-3 py-2 rounded-lg bg-[#302923] text-[#F3EFE7] hover:bg-[#423931] button-sm whitespace-nowrap shrink-0 btn-press"
+            >
+              Open studio
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
+              className="md:hidden w-11 h-11 flex items-center justify-center rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] text-[#302923] btn-press"
+            >
+              <span
+                style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
+                className={`transition-transform duration-500 ${mobileMenuOpen ? 'rotate-90' : 'rotate-0'}`}
+              >
+                {mobileMenuOpen ? <X size={20} /> : <List size={20} />}
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Full height mobile menu */}
+      <div
+        className={`fixed inset-0 z-30 md:hidden bg-[#F3EFE7]/95 backdrop-blur-lg transition-opacity duration-500 ${
+          mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+        style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
+        aria-hidden={!mobileMenuOpen}
+      >
+        <div className="h-full flex flex-col justify-center px-8 gap-6">
+          {navLinks.map((item, idx) => (
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={handleNavClick}
+              style={{
+                transitionDelay: mobileMenuOpen ? `${Math.min(idx * 60, 240)}ms` : '0ms',
+                transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
