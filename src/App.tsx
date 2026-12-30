@@ -87,3 +87,93 @@ export default function App() {
       cancelled = true;
     };
   }, []);
+
+  const handleAuthSuccess = async (authenticatedUser: User) => {
+    setUser(authenticatedUser);
+    setAuthScreen('none');
+    setActiveModule('dashboard');
+    try {
+      const data = await apiRequest<StudioState>('/api/studio');
+      setStudio(data);
+      setActiveOutfitId(data.outfits[0]?.id || null);
+      showToast(`Signed in as ${authenticatedUser.name.split(' ')[0]}`);
+    } catch {
+      showToast('Signed in, but studio records could not load.');
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await apiRequest('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // Clear local session regardless
+    }
+    setAuthToken(null);
+    setUser(null);
+    setStudio(EMPTY_STUDIO);
+    setActiveOutfitId(null);
+    setAuthScreen('none');
+    showToast('Signed out of StyleMatrix');
+  };
+
+  const handleLoadStarter = async () => {
+    setStarterLoading(true);
+    try {
+      await apiRequest('/api/starter/load', { method: 'POST' });
+      const data = await apiRequest<StudioState>('/api/studio');
+      setStudio(data);
+      setActiveOutfitId(data.outfits[0]?.id || null);
+      showToast('Loaded editorial starter capsule');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Unable to load starter capsule.');
+    } finally {
+      setStarterLoading(false);
+    }
+  };
+
+  const handleSendGarmentToComposer = async (item: WardrobeItem) => {
+    const newLayer = {
+      id: uid('lyr'),
+      wardrobeId: item.id,
+      name: item.name,
+      category: item.category,
+      colorHex: item.colorHex,
+      svgKey: item.svgKey,
+      imageUrl: item.imageUrl,
+      x: 210,
+      y: 130,
+      width: 210,
+      height: 250,
+      rotation: 0,
+      zIndex: 1,
+      opacity: 1,
+    };
+
+    try {
+      const created = await apiRequest<OutfitRecord>('/api/outfits', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: `${item.name} Look`,
+          season: item.season,
+          occasion: item.occasion,
+          canvasBg: studio.settings.defaultCanvasBg || '#FAF8F4',
+          notes: `Built around ${item.name}.`,
+          items: [newLayer],
+          paletteColors: [item.colorHex],
+          tags: item.tags,
+        }),
+      });
+      setStudio((prev) => ({ ...prev, outfits: [created, ...prev.outfits] }));
+      setActiveOutfitId(created.id);
+      setActiveModule('composer');
+      showToast(`Started look with ${item.name}`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not open composer.');
+    }
+  };
+
+  const handleDownloadBackup = async () => {
+    const data = await apiRequest<Record<string, unknown>>('/api/export/backup');
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
