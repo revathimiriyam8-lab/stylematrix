@@ -217,3 +217,113 @@ export const OutfitComposerView: React.FC<{
       const dx = (e.clientX - d.startX) / zoom;
       const dy = (e.clientY - d.startY) / zoom;
 
+      setLayers((prev) =>
+        prev.map((layer) => {
+          if (layer.id !== d.layerId) return layer;
+          if (d.mode === 'move') {
+            return {
+              ...layer,
+              x: Math.round(Math.max(-40, Math.min(CANVAS_W - 40, d.origX + dx))),
+              y: Math.round(Math.max(-40, Math.min(CANVAS_H - 40, d.origY + dy))),
+            };
+          }
+          const nextW = Math.round(Math.max(56, Math.min(440, d.origW + dx)));
+          const ratio = d.origH / Math.max(1, d.origW);
+          const nextH = Math.round(Math.max(48, Math.min(460, nextW * ratio)));
+          return { ...layer, width: nextW, height: nextH };
+        }),
+      );
+      setDirty(true);
+    };
+
+    const onUp = () => {
+      if (!dragRef.current) return;
+      dragRef.current = null;
+      setLayers((latest) => {
+        setHistory((prev) => [...prev.slice(0, historyIndex + 1).slice(-24), latest]);
+        setHistoryIndex((prev) => Math.min(prev + 1, 24));
+        return latest;
+      });
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+  }, [zoom, historyIndex]);
+
+  const addLayerFromPiece = (
+    piece: {
+      wardrobeId?: string;
+      name: string;
+      category: GarmentCategory;
+      colorHex: string;
+      svgKey?: string;
+      imageUrl?: string;
+      width?: number;
+      height?: number;
+    },
+    dropX?: number,
+    dropY?: number,
+  ) => {
+    const def = GARMENT_LIBRARY.find((g) => g.svgKey === piece.svgKey);
+    const width = piece.width || def?.defaultWidth || 180;
+    const height = piece.height || def?.defaultHeight || 220;
+    const maxZ = layers.reduce((m, l) => Math.max(m, l.zIndex), 0);
+    const x =
+      dropX !== undefined
+        ? Math.max(0, Math.min(CANVAS_W - width, Math.round(dropX - width / 2)))
+        : Math.round((CANVAS_W - width) / 2 + (layers.length % 4) * 18 - 26);
+    const y =
+      dropY !== undefined
+        ? Math.max(0, Math.min(CANVAS_H - height, Math.round(dropY - height / 2)))
+        : Math.round((CANVAS_H - height) / 2 + (layers.length % 3) * 14 - 20);
+
+    const layer: CanvasLayerItem = {
+      id: uid('lyr'),
+      wardrobeId: piece.wardrobeId,
+      name: piece.name,
+      category: piece.category,
+      colorHex: piece.colorHex,
+      svgKey: piece.svgKey,
+      imageUrl: piece.imageUrl,
+      x,
+      y,
+      width,
+      height,
+      rotation: 0,
+      zIndex: maxZ + 1,
+      opacity: 1,
+    };
+    commitLayers([...layers, layer]);
+    setSelectedId(layer.id);
+  };
+
+  const handleCanvasDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    const raw = e.dataTransfer.getData('application/stylematrix-garment');
+    if (!raw || !canvasRef.current) return;
+    try {
+      const piece = JSON.parse(raw);
+      const rect = canvasRef.current.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / zoom;
+      const y = (e.clientY - rect.top) / zoom;
+      addLayerFromPiece(piece, x, y);
+    } catch {
+      // Ignore malformed drops
+    }
+  };
+
+  const selectedLayer = layers.find((l) => l.id === selectedId) || null;
+
+  const updateSelected = (patch: Partial<CanvasLayerItem>) => {
+    if (!selectedId) return;
+    commitLayers(layers.map((l) => (l.id === selectedId ? { ...l, ...patch } : l)));
+  };
+
+  const removeSelected = () => {
+    if (!selectedId) return;
+    commitLayers(layers.filter((l) => l.id !== selectedId));
+    setSelectedId(null);
