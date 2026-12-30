@@ -78,3 +78,84 @@ export const SeasonalView: React.FC<{
             <p className="body-6 text-[#5A4F46]">
               No outfits tagged for this season and occasion yet. Save a look inside Outfit Composer or switch filters.
             </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {matchingOutfits.map((outfit) => (
+              <button
+                key={outfit.id}
+                type="button"
+                onClick={() => onEditOutfit(outfit)}
+                className="p-3 rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] hover:border-[#8F545E] text-left transition-colors"
+              >
+                <div
+                  style={{ backgroundColor: outfit.canvasBg || '#F3EFE7' }}
+                  className="relative aspect-[6/5] rounded-xl border border-[#E2DACB] overflow-hidden mb-3"
+                >
+                  {outfit.items.slice(0, 6).map((layer) => (
+                    <div
+                      key={layer.id}
+                      style={{
+                        position: 'absolute',
+                        left: `${(layer.x / 640) * 100}%`,
+                        top: `${(layer.y / 520) * 100}%`,
+                        width: `${(layer.width / 640) * 100}%`,
+                        height: `${(layer.height / 520) * 100}%`,
+                        transform: `rotate(${layer.rotation || 0}deg)`,
+                        zIndex: layer.zIndex,
+                      }}
+                    >
+                      <GarmentArtwork
+                        svgKey={layer.svgKey}
+                        imageUrl={layer.imageUrl}
+                        colorHex={layer.colorHex}
+                        alt={layer.name}
+                      />
+                    </div>
+                  ))}
+                </div>
+                <p className="title-3 text-[#302923] truncate">{outfit.title}</p>
+                <p className="caption-5 text-[#6C6055] mt-0.5">
+                  {outfit.season} · {outfit.occasion} · {outfit.items.length} pieces
+                </p>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <div className="h-px bg-[#D6CEBE]" />
+
+      {/* Matching wardrobe pieces */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="heading-5 text-[#302923]">Supporting wardrobe pieces</h2>
+          <span className="caption-4 text-[#6C6055] tabular">{matchingWardrobe.length} pieces</span>
+        </div>
+        {matchingWardrobe.length === 0 ? (
+          <p className="body-6 text-[#6C6055]">No garments match this seasonal filter.</p>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            {matchingWardrobe.map((item) => (
+              <div
+                key={item.id}
+                className="p-2.5 rounded-xl border border-[#D6CEBE] bg-[#FAF8F4]"
+              >
+                <div className="h-24 mb-2 flex items-center justify-center">
+                  <GarmentArtwork
+                    svgKey={item.svgKey}
+                    imageUrl={item.imageUrl}
+                    colorHex={item.colorHex}
+                    alt={item.name}
+                  />
+                </div>
+                <p className="caption-4 text-[#302923] truncate">{item.name}</p>
+                <p className="caption-5 text-[#6C6055] truncate">{item.category}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+};
