@@ -106,3 +106,111 @@ export const MoodboardView: React.FC<{
       colorHex: swatchHex,
       x: 36 + (elements.length % 5) * 28,
       y: 36 + (elements.length % 3) * 24,
+      width: 120,
+      height: 112,
+      rotation: 0,
+      zIndex: elements.length + 1,
+    };
+    setElements([...elements, next]);
+    setSelectedId(next.id);
+  };
+
+  const addNote = () => {
+    if (!noteInput.trim()) return;
+    const next: MoodboardElement = {
+      id: uid('mbe'),
+      kind: 'note',
+      label: 'Direction',
+      value: noteInput.trim(),
+      x: 420,
+      y: 60 + (elements.length % 3) * 28,
+      width: 220,
+      height: 160,
+      rotation: 1,
+      zIndex: elements.length + 2,
+    };
+    setElements([...elements, next]);
+    setSelectedId(next.id);
+  };
+
+  const addGarment = (g: { label: string; svgKey?: string; imageUrl?: string; colorHex: string }) => {
+    const next: MoodboardElement = {
+      id: uid('mbe'),
+      kind: 'garment',
+      label: g.label,
+      svgKey: g.svgKey,
+      imageUrl: g.imageUrl,
+      colorHex: g.colorHex,
+      x: 110 + (elements.length % 4) * 32,
+      y: 150 + (elements.length % 3) * 18,
+      width: 168,
+      height: 210,
+      rotation: elements.length % 2 === 0 ? -2 : 2,
+      zIndex: elements.length + 2,
+    };
+    setElements([...elements, next]);
+    setSelectedId(next.id);
+  };
+
+  const handleSave = async () => {
+    try {
+      const payload = {
+        title: title.trim() || 'Untitled Style Board',
+        theme,
+        season,
+        canvasBg,
+        elements,
+      };
+      if (current) {
+        const updated = await apiRequest<MoodboardRecord>(`/api/moodboards/${current.id}`, {
+          method: 'PATCH',
+          body: JSON.stringify(payload),
+        });
+        onMoodboardsChange(moodboards.map((m) => (m.id === updated.id ? updated : m)));
+      } else {
+        const created = await apiRequest<MoodboardRecord>('/api/moodboards', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+        onMoodboardsChange([created, ...moodboards]);
+        setActiveId(created.id);
+      }
+      onToast(`Saved ${payload.title}`);
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Unable to save board.');
+    }
+  };
+
+  const handleDeleteBoard = async () => {
+    if (!current) return;
+    try {
+      await apiRequest(`/api/moodboards/${current.id}`, { method: 'DELETE' });
+      const rest = moodboards.filter((m) => m.id !== current.id);
+      onMoodboardsChange(rest);
+      setActiveId(rest[0]?.id || null);
+      onToast(`Removed ${current.title}`);
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Unable to remove board.');
+    }
+  };
+
+  const removeElement = (id: string) => {
+    setElements((prev) => prev.filter((e) => e.id !== id));
+    if (selectedId === id) setSelectedId(null);
+  };
+
+  const handleExport = () => {
+    void exportMoodboardPng({
+      id: current?.id || 'draft',
+      userId: '',
+      title: title || 'Style Board',
+      theme,
+      season,
+      description: '',
+      canvasBg,
+      elements,
+      createdAt: '',
+      updatedAt: '',
+    });
+  };
+
