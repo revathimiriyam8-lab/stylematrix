@@ -99,3 +99,104 @@ export const LookbookView: React.FC<{
     if (pages.length <= 1) return;
     const next = pages.filter((_, i) => i !== pageIdx);
     setPages(next);
+    setPageIdx(Math.max(0, pageIdx - 1));
+  };
+
+  const toggleOutfitOnPage = (outfitId: string) => {
+    if (!activePage) return;
+    const exists = activePage.outfitIds.includes(outfitId);
+    const nextIds = exists
+      ? activePage.outfitIds.filter((id) => id !== outfitId)
+      : [...activePage.outfitIds.slice(-1), outfitId];
+    updateActivePage({ outfitIds: nextIds });
+  };
+
+  const handleSave = async () => {
+    try {
+      const payload = {
+        title: title.trim() || 'Untitled Lookbook',
+        subtitle,
+        season,
+        pages,
+      };
+      if (current) {
+        const updated = await apiRequest<LookbookRecord>(`/api/lookbooks/${current.id}`, {
+          method: 'PATCH',
+          body: JSON.stringify(payload),
+        });
+        onLookbooksChange(lookbooks.map((l) => (l.id === updated.id ? updated : l)));
+      } else {
+        const created = await apiRequest<LookbookRecord>('/api/lookbooks', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+        onLookbooksChange([created, ...lookbooks]);
+        setActiveId(created.id);
+      }
+      onToast(`Saved ${payload.title}`);
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Unable to save lookbook.');
+    }
+  };
+
+  const handleDuplicate = async () => {
+    if (!current) return;
+    try {
+      const copy = await apiRequest<LookbookRecord>(`/api/lookbooks/${current.id}/duplicate`, {
+        method: 'POST',
+      });
+      onLookbooksChange([copy, ...lookbooks]);
+      setActiveId(copy.id);
+      onToast(`Duplicated ${current.title}`);
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Unable to duplicate lookbook.');
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!current) return;
+    try {
+      await apiRequest(`/api/lookbooks/${current.id}`, { method: 'DELETE' });
+      const rest = lookbooks.filter((l) => l.id !== current.id);
+      onLookbooksChange(rest);
+      setActiveId(rest[0]?.id || null);
+      onToast(`Deleted ${current.title}`);
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Unable to delete lookbook.');
+    }
+  };
+
+  const handleExportPdf = async () => {
+    setExporting(true);
+    try {
+      await exportLookbookPdf(
+        {
+          id: current?.id || 'draft',
+          userId: '',
+          title,
+          subtitle,
+          season,
+          pages,
+          createdAt: '',
+          updatedAt: '',
+        },
+        outfits,
+      );
+      onToast('Exported lookbook PDF');
+    } catch {
+      onToast('PDF export failed. Try again.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const pageOutfits = (activePage?.outfitIds || [])
+    .map((id) => outfits.find((o) => o.id === id))
+    .filter((o): o is OutfitRecord => Boolean(o));
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h1 className="heading-3 text-[#302923]">Lookbook creator</h1>
+          <p className="body-6 text-[#5A4F46] mt-1">
