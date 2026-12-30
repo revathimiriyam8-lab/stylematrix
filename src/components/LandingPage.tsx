@@ -496,3 +496,103 @@ export const LandingPage: React.FC<{
             </div>
           </div>
         </section>
+
+        {/* FINAL CTA */}
+        <section className="py-20 sm:py-24 px-6 bg-[#302923] text-[#F3EFE7]">
+          <div className="max-w-[1240px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+            <div className="max-w-[680px]">
+              <h2 className="heading-2 text-[#F3EFE7] mb-4">
+                Start building your personal look archive today
+              </h2>
+              <p className="body-3 text-[#EAE4D8]">
+                Free to use locally with no credit card, no advertising feeds, and full ownership of every exported board and JSON file.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenAuth('register')}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#F3EFE7] text-[#302923] hover:bg-[#EAE4D8] button-md whitespace-nowrap shrink-0 btn-press"
+            >
+              <span>Create free studio</span>
+              <ArrowRight size={18} />
+            </button>
+          </div>
+        </section>
+      </main>
+
+      {/* QUIET FOOTER */}
+      <footer className="py-12 px-6 bg-[#F3EFE7]">
+        <div className="max-w-[1240px] mx-auto">
+          <div className="h-px bg-[#D6CEBE] mb-8" />
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+            <div>
+              <p className="heading-6 text-[#302923]">StyleMatrix</p>
+              <p className="caption-5 text-[#6C6055] mt-1">
+                Build Looks. Define Style.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-6 caption-2 text-[#5A4F46]">
+              <a href="#studio" className="hover:text-[#302923] transition-colors">Studio</a>
+              <a href="#editorial" className="hover:text-[#302923] transition-colors">Editorial</a>
+              <a href="#faq" className="hover:text-[#302923] transition-colors">FAQ</a>
+              <button
+                type="button"
+                onClick={() => setLegalModal('privacy')}
+                className="hover:text-[#302923] transition-colors"
+              >
+                Privacy
+              </button>
+              <button
+                type="button"
+                onClick={() => setLegalModal('terms')}
+                className="hover:text-[#302923] transition-colors"
+              >
+                Terms
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenAuth('login')}
+                className="hover:text-[#302923] transition-colors"
+              >
+                Sign in
+              </button>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      <Modal
+        open={legalModal === 'privacy'}
+        onClose={() => setLegalModal(null)}
+        title="Privacy policy"
+      >
+        <div className="space-y-4 body-6 text-[#5A4F46]">
+          <p>
+            StyleMatrix stores account records, uploaded images, outfits, moodboards, and lookbooks inside local files owned by this studio instance.
+          </p>
+          <p>
+            Passwords are salted and hashed with scrypt before saving. No personal wardrobe images or styling notes are sent to external APIs, trackers, or advertising networks.
+          </p>
+          <p>
+            You may export a complete JSON backup of your records at any time from Settings or Export Studio.
+          </p>
+        </div>
+      </Modal>
+
+      <Modal
+        open={legalModal === 'terms'}
+        onClose={() => setLegalModal(null)}
+        title="Terms of use"
+      >
+        <div className="space-y-4 body-6 text-[#5A4F46]">
+          <p>
+            StyleMatrix is provided as a creative fashion styling workspace. You retain full ownership of all uploaded images, palettes, moodboards, and lookbooks you create inside your account.
+          </p>
+          <p>
+            Only upload images you hold permission to store and edit. Background removal operates strictly inside your browser canvas on a best effort basis for plain studio backgrounds.
+          </p>
+        </div>
+      </Modal>
+    </div>
+  );
+};
