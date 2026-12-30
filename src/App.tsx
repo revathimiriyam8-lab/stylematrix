@@ -177,3 +177,92 @@ export default function App() {
     const json = JSON.stringify(data, null, 2);
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
+    triggerDownload(url, 'stylematrix-backup.json');
+    URL.revokeObjectURL(url);
+  };
+
+  if (checkingSession) {
+    return (
+      <div className="min-h-screen bg-[#F3EFE7] flex items-center justify-center p-6">
+        <div className="w-full max-w-[360px] space-y-3">
+          <div className="h-5 w-32 rounded bg-[#E2DACB]" />
+          <div className="h-3 w-full rounded bg-[#EAE4D8]" />
+          <div className="h-3 w-4/5 rounded bg-[#EAE4D8]" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    if (authScreen !== 'none') {
+      return (
+        <AuthScreen
+          initialMode={authScreen}
+          onSuccess={handleAuthSuccess}
+          onBack={() => setAuthScreen('none')}
+        />
+      );
+    }
+    return <LandingPage onOpenAuth={(mode) => setAuthScreen(mode)} />;
+  }
+
+  return (
+    <StudioShell
+      user={user}
+      activeModule={activeModule}
+      onSelectModule={setActiveModule}
+      onLogout={handleLogout}
+      toastMessage={toastMessage}
+    >
+      {activeModule === 'dashboard' && (
+        <DashboardView
+          user={user}
+          studio={studio}
+          onNavigate={setActiveModule}
+          onEditOutfit={(outfit) => {
+            setActiveOutfitId(outfit.id);
+            setActiveModule('composer');
+          }}
+          onCreateOutfit={() => {
+            setActiveOutfitId(null);
+            setActiveModule('composer');
+          }}
+          onLoadStarter={handleLoadStarter}
+          starterLoading={starterLoading}
+        />
+      )}
+
+      {activeModule === 'composer' && (
+        <OutfitComposerView
+          wardrobe={studio.wardrobe}
+          outfits={studio.outfits}
+          activeOutfitId={activeOutfitId}
+          settings={studio.settings}
+          onSelectOutfit={setActiveOutfitId}
+          onOutfitsChange={(outfits) => setStudio((prev) => ({ ...prev, outfits }))}
+          onToast={showToast}
+        />
+      )}
+
+      {activeModule === 'wardrobe' && (
+        <WardrobeView
+          wardrobe={studio.wardrobe}
+          onWardrobeChange={(wardrobe) => setStudio((prev) => ({ ...prev, wardrobe }))}
+          onSendToComposer={handleSendGarmentToComposer}
+          onToast={showToast}
+        />
+      )}
+
+      {activeModule === 'moodboards' && (
+        <MoodboardView
+          moodboards={studio.moodboards}
+          wardrobe={studio.wardrobe}
+          onMoodboardsChange={(moodboards) => setStudio((prev) => ({ ...prev, moodboards }))}
+          onToast={showToast}
+        />
+      )}
+
+      {activeModule === 'colors' && (
+        <ColorStudioView
+          palettes={studio.palettes}
+          wardrobe={studio.wardrobe}
