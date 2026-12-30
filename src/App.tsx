@@ -266,3 +266,93 @@ export default function App() {
         <ColorStudioView
           palettes={studio.palettes}
           wardrobe={studio.wardrobe}
+          onPalettesChange={(palettes) => setStudio((prev) => ({ ...prev, palettes }))}
+          onSendToComposer={handleSendGarmentToComposer}
+          onToast={showToast}
+        />
+      )}
+
+      {activeModule === 'lookbooks' && (
+        <LookbookView
+          lookbooks={studio.lookbooks}
+          outfits={studio.outfits}
+          onLookbooksChange={(lookbooks) => setStudio((prev) => ({ ...prev, lookbooks }))}
+          onToast={showToast}
+        />
+      )}
+
+      {activeModule === 'profiles' && (
+        <ProfilesView
+          profiles={studio.profiles}
+          onProfilesChange={(profiles) => setStudio((prev) => ({ ...prev, profiles }))}
+          onToast={showToast}
+        />
+      )}
+
+      {activeModule === 'seasons' && (
+        <SeasonalView
+          outfits={studio.outfits}
+          wardrobe={studio.wardrobe}
+          onEditOutfit={(outfit) => {
+            setActiveOutfitId(outfit.id);
+            setActiveModule('composer');
+          }}
+        />
+      )}
+
+      {activeModule === 'calendar' && (
+        <CalendarView
+          entries={studio.calendar}
+          outfits={studio.outfits}
+          onEntriesChange={(calendar) => setStudio((prev) => ({ ...prev, calendar }))}
+          onToast={showToast}
+        />
+      )}
+
+      {activeModule === 'templates' && (
+        <TemplatesView
+          outfits={studio.outfits}
+          onCreated={(created) => {
+            setStudio((prev) => ({ ...prev, outfits: [created, ...prev.outfits] }));
+            setActiveOutfitId(created.id);
+            setActiveModule('composer');
+          }}
+          onToast={showToast}
+        />
+      )}
+
+      {activeModule === 'exports' && (
+        <ExportStudioView
+          outfits={studio.outfits}
+          moodboards={studio.moodboards}
+          lookbooks={studio.lookbooks}
+          onDownloadBackup={handleDownloadBackup}
+          onToast={showToast}
+        />
+      )}
+
+      {activeModule === 'projects' && (
+        <ProjectsView
+          projects={studio.projects}
+          outfits={studio.outfits}
+          moodboards={studio.moodboards}
+          lookbooks={studio.lookbooks}
+          onProjectsChange={(projects) => setStudio((prev) => ({ ...prev, projects }))}
+          onToast={showToast}
+        />
+      )}
+
+      {activeModule === 'settings' && (
+        <SettingsView
+          user={user}
+          settings={studio.settings}
+          onUserChange={setUser}
+          onSettingsChange={(settings) => setStudio((prev) => ({ ...prev, settings }))}
+          onDownloadBackup={handleDownloadBackup}
+          onLogout={handleLogout}
+          onToast={showToast}
+        />
+      )}
+    </StudioShell>
+  );
+}
