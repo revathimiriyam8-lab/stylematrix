@@ -214,3 +214,111 @@ export const MoodboardView: React.FC<{
     });
   };
 
+  const garmentChoices: Array<{
+    id: string;
+    label: string;
+    svgKey?: string;
+    imageUrl?: string;
+    colorHex: string;
+  }> =
+    wardrobe.length > 0
+      ? wardrobe.slice(0, 8).map((w) => ({
+          id: w.id,
+          label: w.name,
+          svgKey: w.svgKey,
+          imageUrl: w.imageUrl,
+          colorHex: w.colorHex,
+        }))
+      : GARMENT_LIBRARY.slice(0, 8).map((g) => ({
+          id: g.svgKey,
+          label: g.label,
+          svgKey: g.svgKey,
+          imageUrl: undefined,
+          colorHex: g.defaultHex,
+        }));
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h1 className="heading-3 text-[#302923]">Style board</h1>
+          <p className="body-6 text-[#5A4F46] mt-1">
+            Arrange swatches, reference garments, and written direction notes on one visual table.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Select style board"
+            value={activeId || ''}
+            onChange={(e) => setActiveId(e.target.value || null)}
+            className="px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FAF8F4] caption-1 text-[#302923]"
+          >
+            <option value="">New style board</option>
+            {moodboards.map((b) => (
+              <option key={b.id} value={b.id}>{b.title}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={handleExport}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D6CEBE] bg-[#FAF8F4] text-[#302923] hover:bg-[#EAE4D8] button-sm btn-press"
+          >
+            <DownloadSimple size={16} />
+            <span>Export PNG</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleSave()}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#302923] text-[#F3EFE7] hover:bg-[#423931] button-sm btn-press"
+          >
+            <FloppyDisk size={16} />
+            <span>Save board</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <aside className="xl:col-span-4 rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] p-5 space-y-5">
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block col-span-2">
+              <span className="caption-4 text-[#5A4F46] block mb-1">Board title</span>
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+              />
+            </label>
+            <label className="block">
+              <span className="caption-4 text-[#5A4F46] block mb-1">Theme</span>
+              <input
+                type="text"
+                value={theme}
+                onChange={(e) => setTheme(e.target.value)}
+                placeholder="Quiet tailoring"
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] caption-2 text-[#302923]"
+              />
+            </label>
+            <label className="block">
+              <span className="caption-4 text-[#5A4F46] block mb-1">Season</span>
+              <select
+                value={season}
+                onChange={(e) => setSeason(e.target.value as Season)}
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] caption-2 text-[#302923]"
+              >
+                {SEASONS.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="h-px bg-[#E2DACB]" />
+
+          {/* Add swatch */}
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2 title-4 text-[#302923]">
+              <Palette size={16} />
+              <span>Pin color swatch</span>
+            </div>
