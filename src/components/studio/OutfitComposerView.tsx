@@ -546,3 +546,113 @@ export const OutfitComposerView: React.FC<{
                       : 'text-[#5A4F46] hover:text-[#302923]'
                   }`}
                 >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {librarySource !== 'templates' && (
+              <div className="flex flex-wrap gap-1.5">
+                {CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setCatFilter(cat)}
+                    className={`px-2.5 py-1 rounded-md caption-4 whitespace-nowrap transition-colors ${
+                      catFilter === cat
+                        ? 'bg-[#302923] text-[#F3EFE7]'
+                        : 'bg-[#EAE4D8] text-[#5A4F46] hover:text-[#302923]'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="max-h-[460px] overflow-y-auto pr-1 space-y-2">
+              {librarySource === 'wardrobe' && (
+                <>
+                  {filteredWardrobe.length === 0 ? (
+                    <div className="p-4 rounded-xl bg-[#F3EFE7] text-left">
+                      <p className="title-4 text-[#302923] mb-1">No matching items</p>
+                      <p className="caption-5 text-[#6C6055]">
+                        Switch to Pieces to drag studio garments onto the canvas or upload clothing inside Wardrobe.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2">
+                      {filteredWardrobe.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          draggable
+                          onDragStart={(e) => {
+                            e.dataTransfer.setData(
+                              'application/stylematrix-garment',
+                              JSON.stringify({
+                                wardrobeId: item.id,
+                                name: item.name,
+                                category: item.category,
+                                colorHex: item.colorHex,
+                                svgKey: item.svgKey,
+                                imageUrl: item.imageUrl,
+                              }),
+                            );
+                          }}
+                          onClick={() =>
+                            addLayerFromPiece({
+                              wardrobeId: item.id,
+                              name: item.name,
+                              category: item.category,
+                              colorHex: item.colorHex,
+                              svgKey: item.svgKey,
+                              imageUrl: item.imageUrl,
+                            })
+                          }
+                          className="p-2 rounded-xl border border-[#E2DACB] bg-[#F3EFE7] hover:border-[#8F545E] text-left transition-colors cursor-grab active:cursor-grabbing"
+                        >
+                          <div className="h-20 mb-1.5 flex items-center justify-center">
+                            <GarmentArtwork
+                              svgKey={item.svgKey}
+                              imageUrl={item.imageUrl}
+                              colorHex={item.colorHex}
+                              alt={item.name}
+                            />
+                          </div>
+                          <p className="caption-4 text-[#302923] truncate">{item.name}</p>
+                          <p className="caption-5 text-[#6C6055] truncate">{item.category}</p>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+
+              {librarySource === 'library' && (
+                <div className="grid grid-cols-2 gap-2">
+                  {filteredLibrary.map((def) => (
+                    <button
+                      key={def.svgKey}
+                      type="button"
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData(
+                          'application/stylematrix-garment',
+                          JSON.stringify({
+                            name: def.label,
+                            category: def.category,
+                            colorHex: def.defaultHex,
+                            svgKey: def.svgKey,
+                            width: def.defaultWidth,
+                            height: def.defaultHeight,
+                          }),
+                        );
+                      }}
+                      onClick={() =>
+                        addLayerFromPiece({
+                          name: def.label,
+                          category: def.category,
+                          colorHex: def.defaultHex,
+                          svgKey: def.svgKey,
+                          width: def.defaultWidth,
