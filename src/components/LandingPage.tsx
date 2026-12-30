@@ -396,3 +396,103 @@ export const LandingPage: React.FC<{
                         <div key={sw.hex} className="text-left">
                           <div
                             style={{ backgroundColor: sw.hex }}
+                            className="h-12 rounded-lg border border-[#D6CEBE] mb-1.5"
+                          />
+                          <p className="caption-5 text-[#5A4F46]">{sw.name}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="p-6 rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] flex flex-col justify-between">
+                    <div>
+                      <p className="caption-4 text-[#6C6055] mb-1">Export Studio</p>
+                      <p className="title-2 text-[#302923] mb-2">Ready for presentations</p>
+                      <p className="body-6 text-[#5A4F46]">
+                        Download high resolution PNG look sheets, landscape PDF lookbooks, or a complete JSON backup from your local server.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 caption-4 text-[#302923] mt-4">
+                      <DownloadSimple size={16} />
+                      <span>PNG · PDF · JSON backup</span>
+                    </div>
+                  </div>
+                </div>
+              </RevealBlock>
+            </div>
+          </div>
+        </section>
+
+        <div className="max-w-[1240px] mx-auto px-6">
+          <div className="h-px bg-[#D6CEBE]" />
+        </div>
+
+        {/* HOW IT WORKS */}
+        <section id="workflow" className="py-20 sm:py-24 px-6">
+          <div className="max-w-[1240px] mx-auto">
+            <RevealBlock className="max-w-[680px] mb-12">
+              <h2 className="heading-3 text-[#302923] mb-4">How it works</h2>
+              <p className="body-3 text-[#5A4F46]">
+                Move from loose garments to structured seasonal collections in three direct steps.
+              </p>
+            </RevealBlock>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {WORKFLOW_STEPS.map((step, idx) => (
+                <RevealBlock key={step.index} delayMs={idx * 80}>
+                  <div className="h-full flex flex-col">
+                    <span className="heading-4 text-[#8F545E] tabular mb-4">{step.index}.</span>
+                    <div className="h-px bg-[#D6CEBE] mb-5" />
+                    <h3 className="title-1 text-[#302923] mb-3">{step.title}</h3>
+                    <p className="body-6 text-[#5A4F46]">{step.body}</p>
+                  </div>
+                </RevealBlock>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="py-20 sm:py-24 px-6 bg-[#FAF8F4]">
+          <div className="max-w-[820px] mx-auto">
+            <RevealBlock className="mb-12">
+              <h2 className="heading-3 text-[#302923] mb-3">Frequently asked questions</h2>
+              <p className="body-3 text-[#5A4F46]">
+                Straight answers about privacy, storage, exports, and browser image editing.
+              </p>
+            </RevealBlock>
+
+            <div className="space-y-3">
+              {FAQ_ITEMS.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div
+                    key={item.q}
+                    className="rounded-xl border border-[#D6CEBE] bg-[#F3EFE7] overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#EAE4D8] transition-colors duration-300"
+                    >
+                      <span className="title-3 text-[#302923]">{item.q}</span>
+                      <CaretDown
+                        size={18}
+                        className={`shrink-0 text-[#5A4F46] transition-transform duration-300 ${
+                          isOpen ? 'rotate-180' : 'rotate-0'
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-5 pb-5">
+                        <div className="h-px bg-[#D6CEBE] mb-4" />
+                        <p className="body-6 text-[#5A4F46]">{item.a}</p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
