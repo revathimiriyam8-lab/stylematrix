@@ -611,3 +611,91 @@ export function buildStarterKitForUser(userId: string) {
 
   const calendar: CalendarEntryRecord[] = [
     {
+      id: createId('cal'),
+      userId,
+      date: fmt(0),
+      outfitId: outfit1Id,
+      occasion: 'Studio presentation',
+      location: 'Main showroom',
+      notes: 'Carry cognac leather tote with sketchbook.',
+      status: 'planned',
+      createdAt: now,
+    },
+    {
+      id: createId('cal'),
+      userId,
+      date: fmt(2),
+      outfitId: outfit2Id,
+      occasion: 'Regional train travel',
+      location: 'Central station',
+      notes: 'Pack folded cashmere crewneck for evening chill.',
+      status: 'planned',
+      createdAt: now,
+    },
+    {
+      id: createId('cal'),
+      userId,
+      date: fmt(5),
+      outfitId: outfit3Id,
+      occasion: 'Gallery opening dinner',
+      location: 'East wing',
+      notes: 'Confirm silk scarf steam before leaving.',
+      status: 'planned',
+      createdAt: now,
+    },
+  ];
+
+  const profiles: StyleProfileRecord[] = [
+    {
+      id: createId('prf'),
+      userId,
+      name: 'Architectural Minimal',
+      aesthetic: 'Clean lines and tactile natural fabrics',
+      description: 'Focuses on tonal layering, unhurried tailoring, and quiet color tension rather than loud prints.',
+      keywords: ['tailored', 'linen', 'tonal', 'minimal'],
+      seasons: ['Autumn', 'Spring', 'Winter'],
+      preferredColors: ['#F3EFE7', '#302923', '#92927A', '#B87983'],
+      isActive: true,
+      createdAt: now,
+    },
+    {
+      id: createId('prf'),
+      userId,
+      name: 'Soft Evening Edit',
+      aesthetic: 'Fluid silk silhouettes and warm shadows',
+      description: 'Built around slip dresses, sculptural heels, and restrained rosewood highlights.',
+      keywords: ['silk', 'fluid', 'evening', 'refined'],
+      seasons: ['Summer', 'Autumn'],
+      preferredColors: ['#9E6872', '#302923', '#EAE3D4'],
+      isActive: false,
+      createdAt: now,
+    },
+  ];
+
+  const projects: ProjectRecord[] = [
+    {
+      id: createId('prj'),
+      userId,
+      title: 'Autumn Capsule Monograph',
+      description: 'Complete seasonal styling edit linking wardrobe staples, moodboards, and press lookbook.',
+      season: 'Autumn',
+      status: 'In Progress',
+      outfitIds: [outfit1Id, outfit2Id, outfit3Id],
+      moodboardIds: [moodboardId],
+      lookbookIds: [lookbookId],
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  return {
+    wardrobe,
+    outfits,
+    palettes,
+    moodboards,
+    lookbooks,
+    calendar,
+    profiles,
+    projects,
+  };
+}
