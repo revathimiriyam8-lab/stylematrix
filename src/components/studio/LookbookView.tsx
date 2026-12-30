@@ -301,3 +301,104 @@ export const LookbookView: React.FC<{
                 className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] caption-2 text-[#302923]"
               >
                 {SEASONS.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="h-px bg-[#E2DACB]" />
+
+          {activePage && (
+            <>
+              <div className="flex items-center justify-between">
+                <p className="title-4 text-[#302923]">Page {pageIdx + 1} settings</p>
+                {pages.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={removeCurrentPage}
+                    className="caption-4 text-[#9B3B3B] hover:underline"
+                  >
+                    Remove page
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {LAYOUTS.map((lay) => (
+                  <button
+                    key={lay}
+                    type="button"
+                    onClick={() => updateActivePage({ layout: lay })}
+                    className={`px-2.5 py-1 rounded-md caption-4 capitalize ${
+                      activePage.layout === lay
+                        ? 'bg-[#302923] text-[#F3EFE7]'
+                        : 'bg-[#EAE4D8] text-[#5A4F46]'
+                    }`}
+                  >
+                    {lay}
+                  </button>
+                ))}
+              </div>
+
+              <label className="block">
+                <span className="caption-4 text-[#5A4F46] block mb-1">Spread heading</span>
+                <input
+                  type="text"
+                  value={activePage.heading}
+                  onChange={(e) => updateActivePage({ heading: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+                />
+              </label>
+
+              <label className="block">
+                <span className="caption-4 text-[#5A4F46] block mb-1">Editorial note</span>
+                <textarea
+                  rows={3}
+                  value={activePage.body}
+                  onChange={(e) => updateActivePage({ body: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+                />
+              </label>
+
+              <div>
+                <p className="caption-4 text-[#5A4F46] mb-2">Page surface</p>
+                <div className="flex gap-2">
+                  {STUDIO_CANVAS_BACKGROUNDS.slice(0, 5).map((bg) => (
+                    <button
+                      key={bg.hex}
+                      type="button"
+                      onClick={() => updateActivePage({ backgroundHex: bg.hex })}
+                      style={{ backgroundColor: bg.hex }}
+                      title={bg.label}
+                      className={`w-7 h-7 rounded-md border ${
+                        activePage.backgroundHex === bg.hex
+                          ? 'border-[#8F545E] ring-1 ring-[#8F545E]'
+                          : 'border-[#C9BFAE]'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="caption-4 text-[#5A4F46] mb-2">Link outfits (up to 2)</p>
+                {outfits.length === 0 ? (
+                  <p className="caption-5 text-[#6C6055]">Save an outfit inside Composer first.</p>
+                ) : (
+                  <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                    {outfits.map((o) => {
+                      const active = activePage.outfitIds.includes(o.id);
+                      return (
+                        <button
+                          key={o.id}
+                          type="button"
+                          onClick={() => toggleOutfitOnPage(o.id)}
+                          className={`w-full px-3 py-2 rounded-lg border text-left caption-4 transition-colors ${
+                            active
+                              ? 'border-[#8F545E] bg-[#EFE3E5] text-[#302923]'
+                              : 'border-[#E2DACB] bg-[#F3EFE7] text-[#5A4F46]'
+                          }`}
+                        >
+                          {o.title}
+                        </button>
