@@ -82,3 +82,88 @@ export const DashboardView: React.FC<{
             <Plus size={16} />
             <span>Compose outfit</span>
           </button>
+        </div>
+      </div>
+
+      {/* Metrics row */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {metrics.map((m) => (
+          <button
+            key={m.label}
+            type="button"
+            onClick={() => onNavigate(m.target)}
+            className="p-5 rounded-xl bg-[#FAF8F4] border border-[#D6CEBE] hover:border-[#8F545E] text-left transition-colors duration-300"
+          >
+            <p className="heading-3 text-[#302923] tabular mb-1">{m.value}</p>
+            <p className="caption-2 text-[#5A4F46]">{m.label}</p>
+          </button>
+        ))}
+      </div>
+
+      {isEmpty ? (
+        <section className="rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] p-8 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <h2 className="heading-4 text-[#302923]">Your studio table is clear</h2>
+            <p className="body-3 text-[#5A4F46] max-w-[540px]">
+              Upload your own garment photographs inside Digital Wardrobe, start from one of six styling templates, or load our editable neutral starter capsule to explore every module immediately.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={onLoadStarter}
+                disabled={starterLoading}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#302923] text-[#F3EFE7] hover:bg-[#423931] disabled:opacity-60 button-sm btn-press"
+              >
+                <span>{starterLoading ? 'Loading capsule' : 'Load starter capsule'}</span>
+                <ArrowRight size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('templates')}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#B8AE9B] bg-[#F3EFE7] text-[#302923] hover:bg-[#EAE4D8] button-sm btn-press"
+              >
+                <span>Browse templates</span>
+              </button>
+            </div>
+          </div>
+          <div className="lg:col-span-5 rounded-xl overflow-hidden border border-[#D6CEBE] aspect-[4/3]">
+            <img
+              src="/src/assets/images/hero_atelier_flatlay_1798433171592.jpg"
+              alt="Flatlay editorial styling composition"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </section>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* Recent Outfits */}
+          <section className="lg:col-span-8 space-y-4">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="heading-6 text-[#302923]">Recent outfits</h2>
+              <button
+                type="button"
+                onClick={() => onNavigate('composer')}
+                className="inline-flex items-center gap-1.5 caption-1 text-[#5A4F46] hover:text-[#302923]"
+              >
+                <span>Open composer</span>
+                <ArrowRight size={14} />
+              </button>
+            </div>
+
+            {recentOutfits.length === 0 ? (
+              <div className="p-8 rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] text-left">
+                <p className="title-3 text-[#302923] mb-1">No outfits saved yet</p>
+                <p className="body-6 text-[#5A4F46] mb-4">
+                  Arrange pieces from your wardrobe on the layered Outfit Composer canvas.
+                </p>
+                <button
+                  type="button"
+                  onClick={onCreateOutfit}
+                  className="px-3 py-2 rounded-lg bg-[#302923] text-[#F3EFE7] button-sm btn-press"
+                >
+                  Create first outfit
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
