@@ -283,3 +283,99 @@ export const WardrobeView: React.FC<{
           <option value="All">All seasons</option>
           {SEASONS.map((s) => (
             <option key={s} value={s}>{s}</option>
+          ))}
+        </select>
+        <select
+          aria-label="Filter by occasion"
+          value={occasionFilter}
+          onChange={(e) => setOccasionFilter(e.target.value as 'All' | Occasion)}
+          className="md:col-span-2 px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] caption-2 text-[#302923]"
+        >
+          <option value="All">All occasions</option>
+          {OCCASIONS.map((o) => (
+            <option key={o} value={o}>{o}</option>
+          ))}
+        </select>
+      </div>
+
+      {/* Grid */}
+      {filtered.length === 0 ? (
+        <div className="p-10 rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] text-left">
+          <h2 className="heading-5 text-[#302923] mb-2">
+            {wardrobe.length === 0 ? 'Your wardrobe is empty' : 'No garments match these filters'}
+          </h2>
+          <p className="body-6 text-[#5A4F46] mb-5 max-w-[460px]">
+            {wardrobe.length === 0
+              ? 'Upload clothing photos with optional local background cleanup or pick structured studio garment plates.'
+              : 'Clear a filter or adjust your search phrase to see archived items.'}
+          </p>
+          {wardrobe.length === 0 ? (
+            <button
+              type="button"
+              onClick={openCreate}
+              className="px-4 py-2 rounded-lg bg-[#302923] text-[#F3EFE7] button-sm btn-press"
+            >
+              Upload first garment
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch('');
+                setCatFilter('All');
+                setSeasonFilter('All');
+                setOccasionFilter('All');
+                setColorFilter('All');
+              }}
+              className="px-4 py-2 rounded-lg border border-[#B8AE9B] bg-[#F3EFE7] text-[#302923] button-sm btn-press"
+            >
+              Reset filters
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {filtered.map((item) => (
+            <article
+              key={item.id}
+              className="rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] p-3 flex flex-col"
+            >
+              <div className="aspect-[4/3] rounded-xl bg-[#F3EFE7] border border-[#E2DACB] p-3 flex items-center justify-center mb-3">
+                <GarmentArtwork
+                  svgKey={item.svgKey}
+                  imageUrl={item.imageUrl}
+                  colorHex={item.colorHex}
+                  alt={item.name}
+                />
+              </div>
+              <div className="px-1 flex-1 flex flex-col">
+                <div className="flex items-start justify-between gap-2 mb-1">
+                  <h3 className="title-3 text-[#302923] truncate">{item.name}</h3>
+                  <span
+                    style={{ backgroundColor: item.colorHex }}
+                    title={item.color}
+                    className="w-4 h-4 rounded-sm border border-[#B8AE9B] shrink-0 mt-0.5"
+                  />
+                </div>
+                <p className="caption-5 text-[#6C6055] mb-3">
+                  {item.category} · {item.season} · {item.occasion}
+                </p>
+                <p className="caption-5 text-[#5A4F46] mb-4 truncate">
+                  {item.brand}
+                  {item.tags.length > 0 ? ` · ${item.tags.slice(0, 2).join(', ')}` : ''}
+                </p>
+
+                <div className="mt-auto flex items-center gap-2 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => onSendToComposer(item)}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#302923] text-[#F3EFE7] hover:bg-[#423931] button-xsm btn-press"
+                  >
+                    <span>Style</span>
+                    <ArrowRight size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEdit(item)}
+                    aria-label={`Edit ${item.name}`}
+                    className="w-9 h-9 rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] text-[#302923] hover:bg-[#EAE4D8] flex items-center justify-center btn-press"
