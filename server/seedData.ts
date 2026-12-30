@@ -436,3 +436,90 @@ export function buildStarterKitForUser(userId: string) {
     },
   ];
 
+  const palettes: ColorPaletteRecord[] = [
+    {
+      id: createId('pal'),
+      userId,
+      name: 'Studio Ivory & Rose',
+      mood: 'Calm editorial',
+      harmonyType: 'Editorial Neutral',
+      colors: [
+        { hex: '#F3EFE7', name: 'Warm Ivory', role: 'Base' },
+        { hex: '#302923', name: 'Espresso', role: 'Anchor' },
+        { hex: '#B87983', name: 'Dusty Rose', role: 'Accent' },
+        { hex: '#92927A', name: 'Muted Olive', role: 'Support' },
+      ],
+      notes: 'Balanced warm neutrals with a quiet rose highlight for silk or knitwear.',
+      createdAt: now,
+    },
+    {
+      id: createId('pal'),
+      userId,
+      name: 'Botanical Autumn',
+      mood: 'Grounded tailoring',
+      harmonyType: 'Analogous',
+      colors: [
+        { hex: '#5E5E4B', name: 'Moss Olive', role: 'Base' },
+        { hex: '#805A42', name: 'Warm Cognac', role: 'Accent' },
+        { hex: '#E8E0D1', name: 'Oatmeal', role: 'Highlight' },
+        { hex: '#2E251F', name: 'Dark Bark', role: 'Anchor' },
+      ],
+      notes: 'Works across wool suiting, leather accessories, and brushed twill.',
+      createdAt: now,
+    },
+  ];
+
+  const moodboardId = createId('mbd');
+  const moodboards: MoodboardRecord[] = [
+    {
+      id: moodboardId,
+      userId,
+      title: 'Autumn Tailoring Study',
+      theme: 'Quiet architectural layers',
+      season: 'Autumn',
+      description: 'Reference board balancing structured wool outerwear with fluid silk and olive tailoring.',
+      canvasBg: '#FAF8F4',
+      elements: [
+        {
+          id: createId('mbe'),
+          kind: 'swatch',
+          label: 'Warm Ivory',
+          colorHex: '#F3EFE7',
+          x: 42,
+          y: 44,
+          width: 120,
+          height: 112,
+          rotation: 0,
+          zIndex: 1,
+        },
+        {
+          id: createId('mbe'),
+          kind: 'swatch',
+          label: 'Dusty Rose',
+          colorHex: '#B87983',
+          x: 174,
+          y: 44,
+          width: 120,
+          height: 112,
+          rotation: 0,
+          zIndex: 1,
+        },
+        {
+          id: createId('mbe'),
+          kind: 'swatch',
+          label: 'Muted Olive',
+          colorHex: '#92927A',
+          x: 306,
+          y: 44,
+          width: 120,
+          height: 112,
+          rotation: 0,
+          zIndex: 1,
+        },
+        {
+          id: createId('mbe'),
+          kind: 'garment',
+          label: 'Tailored Blazer',
+          svgKey: 'blazer',
+          colorHex: '#3A3028',
+          x: 56,
