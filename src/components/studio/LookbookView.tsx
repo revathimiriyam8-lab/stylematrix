@@ -402,3 +402,105 @@ export const LookbookView: React.FC<{
                         >
                           {o.title}
                         </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+
+          {current && (
+            <button
+              type="button"
+              onClick={() => void handleDelete()}
+              className="inline-flex items-center gap-1.5 caption-4 text-[#9B3B3B] hover:underline pt-2"
+            >
+              <Trash size={14} />
+              <span>Delete lookbook</span>
+            </button>
+          )}
+        </aside>
+
+        {/* Live Landscape Spread Preview */}
+        <section className="xl:col-span-8">
+          {activePage && (
+            <div
+              style={{ backgroundColor: activePage.backgroundHex || '#F3EFE7' }}
+              className="w-full min-h-[460px] rounded-2xl border border-[#D6CEBE] p-8 sm:p-10 flex flex-col justify-between gap-8"
+            >
+              <div className="flex items-center justify-between caption-5 text-[#6C6055]">
+                <span>{title} · {season}</span>
+                <span className="tabular">Page {pageIdx + 1} / {pages.length}</span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center flex-1">
+                <div className={`${activePage.layout === 'notes' ? 'md:col-span-12 max-w-[540px]' : 'md:col-span-5'} space-y-4`}>
+                  <h2 className={activePage.layout === 'cover' ? 'heading-2 text-[#302923]' : 'heading-3 text-[#302923]'}>
+                    {activePage.heading}
+                  </h2>
+                  <p className="body-3 text-[#5A4F46]">{activePage.body}</p>
+                </div>
+
+                {activePage.layout !== 'notes' && (
+                  <div className={`md:col-span-7 grid gap-4 ${pageOutfits.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                    {pageOutfits.length === 0 ? (
+                      <div className="aspect-[6/5] rounded-xl border border-[#D6CEBE] bg-[#FAF8F4] flex items-center justify-center p-6 text-center">
+                        <p className="caption-2 text-[#6C6055]">
+                          Select an outfit on the left panel to place it on this spread.
+                        </p>
+                      </div>
+                    ) : (
+                      pageOutfits.map((outfit) => (
+                        <div
+                          key={outfit.id}
+                          style={{ backgroundColor: outfit.canvasBg || '#FAF8F4' }}
+                          className="relative aspect-[6/5] rounded-xl border border-[#D6CEBE] overflow-hidden"
+                        >
+                          {outfit.items.slice(0, 6).map((layer) => (
+                            <div
+                              key={layer.id}
+                              style={{
+                                position: 'absolute',
+                                left: `${(layer.x / 640) * 100}%`,
+                                top: `${(layer.y / 520) * 100}%`,
+                                width: `${(layer.width / 640) * 100}%`,
+                                height: `${(layer.height / 520) * 100}%`,
+                                transform: `rotate(${layer.rotation || 0}deg)`,
+                                zIndex: layer.zIndex,
+                              }}
+                            >
+                              <GarmentArtwork
+                                svgKey={layer.svgKey}
+                                imageUrl={layer.imageUrl}
+                                colorHex={layer.colorHex}
+                                alt={layer.name}
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between gap-4 pt-4">
+                <div className="flex items-center gap-2">
+                  {activePage.swatchColors.map((hex, i) => (
+                    <span
+                      key={`${hex}-${i}`}
+                      style={{ backgroundColor: hex }}
+                      className="w-6 h-6 rounded-md border border-[#C9BFAE]"
+                    />
+                  ))}
+                </div>
+                <span className="caption-5 text-[#6C6055]">{subtitle || 'StyleMatrix Edition'}</span>
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+};
