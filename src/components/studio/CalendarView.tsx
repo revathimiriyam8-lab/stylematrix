@@ -97,3 +97,102 @@ export const CalendarView: React.FC<{
 
   return (
     <div className="space-y-6">
+      <div>
+        <h1 className="heading-3 text-[#302923]">Outfit calendar</h1>
+        <p className="body-6 text-[#5A4F46] mt-1">
+          Assign finished outfits to dates, travel weeks, and occasions.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        {/* Monthly grid */}
+        <section className="xl:col-span-8 rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] p-5">
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="heading-6 text-[#302923]">{monthLabel}</h2>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Previous month"
+                onClick={() => setCursor(new Date(year, month - 1, 1))}
+                className="w-9 h-9 rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] text-[#302923] flex items-center justify-center"
+              >
+                <CaretLeft size={16} />
+              </button>
+              <button
+                type="button"
+                aria-label="Next month"
+                onClick={() => setCursor(new Date(year, month + 1, 1))}
+                className="w-9 h-9 rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] text-[#302923] flex items-center justify-center"
+              >
+                <CaretRight size={16} />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-7 gap-2 mb-2 text-center caption-4 text-[#6C6055]">
+            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
+              <div key={d}>{d}</div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-7 gap-2">
+            {days.map((iso, idx) => {
+              if (!iso) return <div key={`empty-${idx}`} className="h-20 sm:h-24 rounded-lg bg-transparent" />;
+              const dayItems = entries.filter((e) => e.date === iso);
+              const isSelected = iso === date;
+              return (
+                <button
+                  key={iso}
+                  type="button"
+                  onClick={() => setDate(iso)}
+                  className={`h-20 sm:h-24 p-2 rounded-xl border text-left flex flex-col justify-between transition-colors overflow-hidden ${
+                    isSelected
+                      ? 'border-[#8F545E] bg-[#EFE3E5]'
+                      : 'border-[#E2DACB] bg-[#F3EFE7] hover:border-[#B8AE9B]'
+                  }`}
+                >
+                  <span className="caption-4 text-[#302923] tabular">{Number(iso.slice(8))}</span>
+                  <div className="space-y-0.5 w-full">
+                    {dayItems.slice(0, 2).map((entry) => {
+                      const out = outfits.find((o) => o.id === entry.outfitId);
+                      return (
+                        <p
+                          key={entry.id}
+                          className={`caption-5 truncate px-1 rounded ${
+                            entry.status === 'worn'
+                              ? 'bg-[#E4ECE5] text-[#3B523F]'
+                              : 'bg-[#302923] text-[#F3EFE7]'
+                          }`}
+                        >
+                          {out?.title || 'Look'}
+                        </p>
+                      );
+                    })}
+                    {dayItems.length > 2 && (
+                      <p className="caption-5 text-[#6C6055]">+{dayItems.length - 2} more</p>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Assign form & schedule list */}
+        <aside className="xl:col-span-4 space-y-6">
+          <form
+            onSubmit={handleSchedule}
+            className="rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] p-5 space-y-4"
+          >
+            <h2 className="title-2 text-[#302923]">Schedule an outfit</h2>
+            {formError && (
+              <div className="p-3 rounded-lg border border-[#9B3B3B] bg-[#F4E6E6] text-[#7D2B2B] caption-2">
+                {formError}
+              </div>
+            )}
+            <label className="block">
+              <span className="caption-4 text-[#5A4F46] block mb-1">Date</span>
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
