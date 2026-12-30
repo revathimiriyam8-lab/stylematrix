@@ -765,3 +765,113 @@ export const OutfitComposerView: React.FC<{
                         if (!previewMode) setSelectedId(layer.id);
                       }}
                       onPointerDown={(e) => {
+                        if (previewMode) return;
+                        e.stopPropagation();
+                        setSelectedId(layer.id);
+                        dragRef.current = {
+                          mode: 'move',
+                          layerId: layer.id,
+                          startX: e.clientX,
+                          startY: e.clientY,
+                          origX: layer.x,
+                          origY: layer.y,
+                          origW: layer.width,
+                          origH: layer.height,
+                        };
+                      }}
+                      style={{
+                        position: 'absolute',
+                        left: `${layer.x * zoom}px`,
+                        top: `${layer.y * zoom}px`,
+                        width: `${layer.width * zoom}px`,
+                        height: `${layer.height * zoom}px`,
+                        transform: `rotate(${layer.rotation || 0}deg) scaleX(${layer.flipX ? -1 : 1})`,
+                        zIndex: layer.zIndex,
+                        opacity: layer.opacity ?? 1,
+                        touchAction: 'none',
+                      }}
+                      className={`${
+                        previewMode ? 'cursor-default' : 'cursor-move'
+                      } ${isSelected ? 'ring-2 ring-[#8F545E] ring-offset-2 ring-offset-transparent rounded-md' : ''}`}
+                    >
+                      <GarmentArtwork
+                        svgKey={layer.svgKey}
+                        imageUrl={layer.imageUrl}
+                        colorHex={layer.colorHex}
+                        alt={layer.name}
+                      />
+
+                      {isSelected && (
+                        <button
+                          type="button"
+                          aria-label={`Resize ${layer.name}`}
+                          onPointerDown={(e) => {
+                            e.stopPropagation();
+                            dragRef.current = {
+                              mode: 'resize',
+                              layerId: layer.id,
+                              startX: e.clientX,
+                              startY: e.clientY,
+                              origX: layer.x,
+                              origY: layer.y,
+                              origW: layer.width,
+                              origH: layer.height,
+                            };
+                          }}
+                          className="w-5 h-5 rounded-full bg-[#302923] border-2 border-[#FAF8F4] absolute -bottom-2.5 -right-2.5 cursor-nwse-resize"
+                        />
+                      )}
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
+
+          <p className="caption-5 text-[#6C6055] mt-2 text-center">
+            Transparent flatlay layer composition. Drag pieces to reposition or pull the bottom right corner handle to resize.
+          </p>
+        </section>
+
+        {/* Right Inspector Panel */}
+        {!previewMode && (
+          <aside className="xl:col-span-3 rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] p-4 space-y-5">
+            {selectedLayer ? (
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="caption-5 text-[#6C6055]">{selectedLayer.category}</p>
+                    <p className="title-3 text-[#302923]">{selectedLayer.name}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={removeSelected}
+                    aria-label="Remove layer"
+                    className="w-9 h-9 rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] text-[#9B3B3B] hover:bg-[#F4E6E6] flex items-center justify-center btn-press"
+                  >
+                    <Trash size={16} />
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => shiftZ(1)}
+                    className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-2 rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] caption-4 text-[#302923] hover:bg-[#EAE4D8]"
+                  >
+                    <ArrowUp size={14} />
+                    <span>Forward</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => shiftZ(-1)}
+                    className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-2 rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] caption-4 text-[#302923] hover:bg-[#EAE4D8]"
+                  >
+                    <ArrowDown size={14} />
+                    <span>Back</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => updateSelected({ flipX: !selectedLayer.flipX })}
+                    aria-label="Flip layer horizontally"
+                    className="w-9 h-9 rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] text-[#302923] hover:bg-[#EAE4D8] flex items-center justify-center"
+                  >
