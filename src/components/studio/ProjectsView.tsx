@@ -168,3 +168,88 @@ export const ProjectsView: React.FC<{
                   {p.season} · {p.status}
                 </p>
                 <h2 className="heading-6 text-[#302923]">{p.title}</h2>
+              </div>
+              <p className="body-6 text-[#5A4F46]">{p.description || 'No project brief added yet.'}</p>
+
+              <p className="caption-5 text-[#6C6055] tabular">
+                {p.outfitIds.length} outfits · {p.moodboardIds.length} boards · {p.lookbookIds.length} lookbooks
+              </p>
+
+              <div className="mt-auto pt-3 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => openEdit(p)}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-lg border border-[#B8AE9B] bg-[#F3EFE7] text-[#302923] hover:bg-[#EAE4D8] button-xsm btn-press"
+                >
+                  <PencilSimple size={14} />
+                  <span>Edit</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Duplicate ${p.title}`}
+                  onClick={() => void handleDuplicate(p)}
+                  className="w-9 h-9 rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] text-[#302923] hover:bg-[#EAE4D8] flex items-center justify-center"
+                >
+                  <Copy size={15} />
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Delete ${p.title}`}
+                  onClick={() => void handleDelete(p)}
+                  className="w-9 h-9 rounded-lg border border-[#D6CEBE] bg-[#F3EFE7] text-[#9B3B3B] hover:bg-[#F4E6E6] flex items-center justify-center"
+                >
+                  <Trash size={15} />
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit project' : 'Create styling project'}>
+        <form onSubmit={handleSave} className="space-y-4">
+          {formError && (
+            <div className="p-3 rounded-lg border border-[#9B3B3B] bg-[#F4E6E6] text-[#7D2B2B] body-6">
+              {formError}
+            </div>
+          )}
+          <label className="block">
+            <span className="title-4 text-[#302923] block mb-1.5">Project title</span>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Autumn Press Capsule"
+              className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+            />
+          </label>
+          <label className="block">
+            <span className="title-4 text-[#302923] block mb-1.5">Description</span>
+            <textarea
+              rows={2}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+            />
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block">
+              <span className="caption-4 text-[#5A4F46] block mb-1">Season</span>
+              <select
+                value={season}
+                onChange={(e) => setSeason(e.target.value as Season)}
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+              >
+                {SEASONS.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="caption-4 text-[#5A4F46] block mb-1">Status</span>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as ProjectRecord['status'])}
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+              >
+                {STATUSES.map((s) => (
