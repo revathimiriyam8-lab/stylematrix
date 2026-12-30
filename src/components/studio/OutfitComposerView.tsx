@@ -327,3 +327,112 @@ export const OutfitComposerView: React.FC<{
     if (!selectedId) return;
     commitLayers(layers.filter((l) => l.id !== selectedId));
     setSelectedId(null);
+  };
+
+  const shiftZ = (delta: number) => {
+    if (!selectedLayer) return;
+    const nextZ = Math.max(1, selectedLayer.zIndex + delta);
+    updateSelected({ zIndex: nextZ });
+  };
+
+  const handleDuplicate = async () => {
+    if (!currentOutfit) return;
+    try {
+      const copy = await apiRequest<OutfitRecord>(`/api/outfits/${currentOutfit.id}/duplicate`, {
+        method: 'POST',
+      });
+      onOutfitsChange([copy, ...outfits]);
+      onSelectOutfit(copy.id);
+      onToast(`Duplicated ${currentOutfit.title}`);
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Unable to duplicate outfit.');
+    }
+  };
+
+  const handleDeleteOutfit = async () => {
+    if (!currentOutfit) return;
+    try {
+      await apiRequest(`/api/outfits/${currentOutfit.id}`, { method: 'DELETE' });
+      const rest = outfits.filter((o) => o.id !== currentOutfit.id);
+      onOutfitsChange(rest);
+      onSelectOutfit(rest[0]?.id || null);
+      onToast(`Removed ${currentOutfit.title}`);
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Unable to delete outfit.');
+    }
+  };
+
+  const filteredWardrobe = wardrobe.filter(
+    (w) => catFilter === 'All' || w.category === catFilter,
+  );
+  const filteredLibrary = GARMENT_LIBRARY.filter(
+    (g) => catFilter === 'All' || g.category === catFilter,
+  );
+
+  const exportSnapshot = (): OutfitRecord => ({
+    id: currentOutfit?.id || 'draft',
+    userId: currentOutfit?.userId || '',
+    title: title.trim() || 'Untitled Look',
+    season,
+    occasion,
+    canvasBg,
+    notes,
+    items: layers,
+    paletteColors: extractPalette(layers),
+    tags: [],
+    isFavorite,
+    createdAt: currentOutfit?.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  });
+
+  return (
+    <div className="space-y-6">
+      {/* Top toolbar */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <select
+            aria-label="Select outfit"
+            value={activeOutfitId || ''}
+            onChange={(e) => onSelectOutfit(e.target.value || null)}
+            className="px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FAF8F4] text-[#302923] title-4 min-w-[210px]"
+          >
+            <option value="">New unsaved look</option>
+            {outfits.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.title}
+              </option>
+            ))}
+          </select>
+
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              setDirty(true);
+            }}
+            aria-label="Outfit title"
+            placeholder="Name this outfit"
+            className="px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] text-[#302923] body-5 w-52 sm:w-64"
+          />
+
+          <button
+            type="button"
+            onClick={() => {
+              setIsFavorite((p) => !p);
+              setDirty(true);
+            }}
+            aria-label={isFavorite ? 'Remove from favorites' : 'Save as favorite'}
+            className={`w-10 h-10 rounded-lg border flex items-center justify-center btn-press ${
+              isFavorite
+                ? 'border-[#8F545E] bg-[#EFE3E5] text-[#8F545E]'
+                : 'border-[#D6CEBE] bg-[#FAF8F4] text-[#5A4F46] hover:text-[#302923]'
+            }`}
+          >
+            <Heart size={18} weight={isFavorite ? 'fill' : 'regular'} />
+          </button>
+
+          {savingState !== 'idle' && (
+            <span className="caption-5 text-[#6C6055]">
+              {savingState === 'saving' ? 'Saving changes' : 'Saved locally'}
+            </span>
