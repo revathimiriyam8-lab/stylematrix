@@ -200,3 +200,105 @@ export const ProfilesView: React.FC<{
           ))}
         </div>
       )}
+
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="Create style profile">
+        <form onSubmit={handleCreate} className="space-y-4">
+          {formError && (
+            <div className="p-3 rounded-lg border border-[#9B3B3B] bg-[#F4E6E6] text-[#7D2B2B] body-6">
+              {formError}
+            </div>
+          )}
+          <label className="block">
+            <span className="title-4 text-[#302923] block mb-1.5">Profile name</span>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Warm Architectural Minimal"
+              className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+            />
+          </label>
+          <label className="block">
+            <span className="title-4 text-[#302923] block mb-1.5">Core aesthetic</span>
+            <input
+              type="text"
+              value={aesthetic}
+              onChange={(e) => setAesthetic(e.target.value)}
+              placeholder="Structured outerwear paired with fluid linen"
+              className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+            />
+          </label>
+          <label className="block">
+            <span className="title-4 text-[#302923] block mb-1.5">Notes</span>
+            <textarea
+              rows={2}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+            />
+          </label>
+          <div>
+            <span className="title-4 text-[#302923] block mb-2">Target seasons</span>
+            <div className="flex flex-wrap gap-2">
+              {SEASONS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => toggleSeason(s)}
+                  className={`px-3 py-1.5 rounded-lg caption-4 ${
+                    seasons.includes(s) ? 'bg-[#302923] text-[#F3EFE7]' : 'bg-[#EAE4D8] text-[#5A4F46]'
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <span className="title-4 text-[#302923] block mb-2">Preferred palette (up to 6)</span>
+            <div className="flex flex-wrap gap-2">
+              {CURATED_COLORS.map((c) => (
+                <button
+                  key={c.hex}
+                  type="button"
+                  title={c.name}
+                  onClick={() => toggleColor(c.hex)}
+                  style={{ backgroundColor: c.hex }}
+                  className={`w-8 h-8 rounded-lg border ${
+                    colors.includes(c.hex)
+                      ? 'border-[#8F545E] ring-2 ring-[#8F545E]/40'
+                      : 'border-[#C9BFAE]'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+          <label className="block">
+            <span className="title-4 text-[#302923] block mb-1.5">Keywords (comma separated)</span>
+            <input
+              type="text"
+              value={keywordsText}
+              onChange={(e) => setKeywordsText(e.target.value)}
+              className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+            />
+          </label>
+          <div className="flex justify-end gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="px-4 py-2 rounded-lg border border-[#B8AE9B] bg-[#F3EFE7] text-[#302923] button-sm"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-lg bg-[#302923] text-[#F3EFE7] button-sm btn-press"
+            >
+              Save profile
+            </button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+};
