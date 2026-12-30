@@ -474,3 +474,98 @@ export const WardrobeView: React.FC<{
                     className="w-full accent-[#302923]"
                   />
                   <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={bgBusy}
+                      onClick={() => void handleRemoveBg()}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#302923] text-[#F3EFE7] caption-4 btn-press"
+                    >
+                      <Scissors size={14} />
+                      <span>{bgBusy ? 'Processing' : 'Remove plain backdrop'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setProcessedDataUrl(rawUploadDataUrl)}
+                      className="caption-4 text-[#5A4F46] hover:text-[#302923]"
+                    >
+                      Restore original
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {!rawUploadDataUrl && !uploadedUrl && (
+                <div>
+                  <p className="caption-4 text-[#5A4F46] mb-2">Choose studio garment silhouette</p>
+                  <div className="grid grid-cols-4 gap-1.5 max-h-36 overflow-y-auto pr-1">
+                    {GARMENT_LIBRARY.map((g) => (
+                      <button
+                        key={g.svgKey}
+                        type="button"
+                        onClick={() => {
+                          setSvgKey(g.svgKey);
+                          setCategory(g.category);
+                          if (!name) setName(g.label);
+                        }}
+                        title={g.label}
+                        className={`p-1.5 rounded-lg border h-14 ${
+                          svgKey === g.svgKey
+                            ? 'border-[#8F545E] bg-[#EFE3E5]'
+                            : 'border-[#E2DACB] bg-[#F3EFE7]'
+                        }`}
+                      >
+                        <GarmentArtwork svgKey={g.svgKey} colorHex={colorHex} alt={g.label} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label className="block">
+              <span className="title-4 text-[#302923] block mb-1.5">Garment name</span>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Structured Wool Blazer"
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+              />
+            </label>
+            <label className="block">
+              <span className="title-4 text-[#302923] block mb-1.5">Brand or label</span>
+              <input
+                type="text"
+                value={brand}
+                onChange={(e) => setBrand(e.target.value)}
+                placeholder="Atelier Nord"
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+              />
+            </label>
+            <label className="block">
+              <span className="title-4 text-[#302923] block mb-1.5">Category</span>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value as GarmentCategory)}
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="title-4 text-[#302923] block mb-1.5">Color name</span>
+              <input
+                type="text"
+                value={colorName}
+                onChange={(e) => setColorName(e.target.value)}
+                placeholder="Dusty Rose"
+                className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+              />
+            </label>
+            <label className="block">
+              <span className="title-4 text-[#302923] block mb-1.5">Season</span>
+              <select
