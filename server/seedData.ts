@@ -523,3 +523,91 @@ export function buildStarterKitForUser(userId: string) {
           svgKey: 'blazer',
           colorHex: '#3A3028',
           x: 56,
+          y: 184,
+          width: 186,
+          height: 224,
+          rotation: -2,
+          zIndex: 2,
+        },
+        {
+          id: createId('mbe'),
+          kind: 'garment',
+          label: 'Pleated Trousers',
+          svgKey: 'trousers',
+          colorHex: '#7D7E67',
+          x: 264,
+          y: 188,
+          width: 172,
+          height: 248,
+          rotation: 2,
+          zIndex: 2,
+        },
+        {
+          id: createId('mbe'),
+          kind: 'note',
+          label: 'Direction',
+          value: 'Keep shoulder lines relaxed and let matte wool contrast against one small silk accent.',
+          x: 454,
+          y: 72,
+          width: 210,
+          height: 180,
+          rotation: 1,
+          zIndex: 3,
+        },
+      ],
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  const lookbookId = createId('lbk');
+  const lookbooks: LookbookRecord[] = [
+    {
+      id: lookbookId,
+      userId,
+      title: 'Issue 01: Calm Proportion',
+      subtitle: 'Autumn and spring wardrobe capsule',
+      season: 'Autumn',
+      pages: [
+        {
+          id: createId('pg'),
+          layout: 'cover',
+          heading: 'Calm Proportion',
+          body: 'Three modular looks composed around warm ivory, deep espresso, and soft mineral tones.',
+          outfitIds: [outfit1Id],
+          swatchColors: ['#F3EFE7', '#302923', '#B87983', '#92927A'],
+          backgroundHex: '#F3EFE7',
+        },
+        {
+          id: createId('pg'),
+          layout: 'split',
+          heading: 'Look 01: Gallery Tailoring',
+          body: 'Structured espresso wool balanced with crisp chalk linen and full length olive pleated trousers.',
+          outfitIds: [outfit1Id],
+          swatchColors: ['#3A3028', '#7D7E67', '#F7F4EE'],
+          backgroundHex: '#FAF8F4',
+        },
+        {
+          id: createId('pg'),
+          layout: 'grid',
+          heading: 'Transitional Pairings',
+          body: 'Outerwear and evening silhouettes sharing a common neutral anchor palette.',
+          outfitIds: [outfit2Id, outfit3Id],
+          swatchColors: ['#E8E0D1', '#B87983', '#9E6872'],
+          backgroundHex: '#F3EFE7',
+        },
+      ],
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  const today = new Date();
+  const fmt = (offset: number) => {
+    const d = new Date(today);
+    d.setDate(d.getDate() + offset);
+    return d.toISOString().slice(0, 10);
+  };
+
+  const calendar: CalendarEntryRecord[] = [
+    {
