@@ -253,3 +253,89 @@ export const ProjectsView: React.FC<{
                 className="w-full px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
               >
                 {STATUSES.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          {outfits.length > 0 && (
+            <div>
+              <p className="caption-4 text-[#5A4F46] mb-1.5">Link outfits</p>
+              <div className="flex flex-wrap gap-1.5">
+                {outfits.map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => toggle(outfitIds, o.id, setOutfitIds)}
+                    className={`px-2.5 py-1 rounded-md caption-4 ${
+                      outfitIds.includes(o.id) ? 'bg-[#302923] text-[#F3EFE7]' : 'bg-[#EAE4D8] text-[#5A4F46]'
+                    }`}
+                  >
+                    {o.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {moodboards.length > 0 && (
+            <div>
+              <p className="caption-4 text-[#5A4F46] mb-1.5">Link style boards</p>
+              <div className="flex flex-wrap gap-1.5">
+                {moodboards.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => toggle(moodboardIds, m.id, setMoodboardIds)}
+                    className={`px-2.5 py-1 rounded-md caption-4 ${
+                      moodboardIds.includes(m.id) ? 'bg-[#302923] text-[#F3EFE7]' : 'bg-[#EAE4D8] text-[#5A4F46]'
+                    }`}
+                  >
+                    {m.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {lookbooks.length > 0 && (
+            <div>
+              <p className="caption-4 text-[#5A4F46] mb-1.5">Link lookbooks</p>
+              <div className="flex flex-wrap gap-1.5">
+                {lookbooks.map((l) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    onClick={() => toggle(lookbookIds, l.id, setLookbookIds)}
+                    className={`px-2.5 py-1 rounded-md caption-4 ${
+                      lookbookIds.includes(l.id) ? 'bg-[#302923] text-[#F3EFE7]' : 'bg-[#EAE4D8] text-[#5A4F46]'
+                    }`}
+                  >
+                    {l.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex justify-end gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="px-4 py-2 rounded-lg border border-[#B8AE9B] bg-[#F3EFE7] text-[#302923] button-sm"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-lg bg-[#302923] text-[#F3EFE7] button-sm btn-press"
+            >
+              {editing ? 'Save changes' : 'Create project'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+};
