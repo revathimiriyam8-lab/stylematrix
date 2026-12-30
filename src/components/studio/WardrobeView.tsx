@@ -188,3 +188,98 @@ export const WardrobeView: React.FC<{
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Could not save garment.');
     } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (item: WardrobeItem) => {
+    try {
+      await apiRequest(`/api/wardrobe/${item.id}`, { method: 'DELETE' });
+      onWardrobeChange(wardrobe.filter((w) => w.id !== item.id));
+      onToast(`Removed ${item.name}`);
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Unable to delete item.');
+    }
+  };
+
+  const distinctColors = Array.from(new Set(wardrobe.map((w) => w.color))).filter(Boolean);
+
+  const filtered = wardrobe.filter((item) => {
+    if (catFilter !== 'All' && item.category !== catFilter) return false;
+    if (seasonFilter !== 'All' && item.season !== seasonFilter) return false;
+    if (occasionFilter !== 'All' && item.occasion !== occasionFilter) return false;
+    if (colorFilter !== 'All' && item.color !== colorFilter) return false;
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      const hay = `${item.name} ${item.brand} ${item.color} ${item.tags.join(' ')}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="heading-3 text-[#302923]">Digital wardrobe</h1>
+          <p className="body-6 text-[#5A4F46] mt-1 tabular">
+            {wardrobe.length} archived pieces ready to layer inside Outfit Composer.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openCreate}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#302923] text-[#F3EFE7] hover:bg-[#423931] button-sm whitespace-nowrap btn-press shrink-0"
+        >
+          <Plus size={16} />
+          <span>Add garment</span>
+        </button>
+      </div>
+
+      {/* Filters */}
+      <div className="p-4 rounded-2xl border border-[#D6CEBE] bg-[#FAF8F4] grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <div className="md:col-span-4 relative">
+          <MagnifyingGlass
+            size={16}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6C6055]"
+          />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search name, brand, or tag"
+            aria-label="Search wardrobe"
+            className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] body-6 text-[#302923]"
+          />
+        </div>
+        <select
+          aria-label="Filter by category"
+          value={catFilter}
+          onChange={(e) => setCatFilter(e.target.value as 'All' | GarmentCategory)}
+          className="md:col-span-2 px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] caption-2 text-[#302923]"
+        >
+          <option value="All">All types</option>
+          {CATEGORIES.map((c) => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
+        <select
+          aria-label="Filter by color"
+          value={colorFilter}
+          onChange={(e) => setColorFilter(e.target.value)}
+          className="md:col-span-2 px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] caption-2 text-[#302923]"
+        >
+          <option value="All">All colors</option>
+          {distinctColors.map((c) => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
+        <select
+          aria-label="Filter by season"
+          value={seasonFilter}
+          onChange={(e) => setSeasonFilter(e.target.value as 'All' | Season)}
+          className="md:col-span-2 px-3 py-2 rounded-lg border border-[#C9BFAE] bg-[#FFFFFF] caption-2 text-[#302923]"
+        >
+          <option value="All">All seasons</option>
+          {SEASONS.map((s) => (
+            <option key={s} value={s}>{s}</option>
