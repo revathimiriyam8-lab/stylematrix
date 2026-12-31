@@ -28,6 +28,6 @@
   },
   "exclude": [
     "dist",
-    "tests"
+    "src/__tests__"
   ]
 }
